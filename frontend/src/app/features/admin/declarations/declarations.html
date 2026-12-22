@@ -85,18 +85,6 @@
       </nz-input-wrapper>
 
       <nz-select
-        [ngModel]="buildingFilter()"
-        (ngModelChange)="buildingFilter.set($event)"
-        nzAllowClear
-        nzPlaceHolder="Tất cả tòa"
-        style="width: 140px"
-      >
-        @for (b of store.buildingList(); track b.code) {
-          <nz-option [nzValue]="b.code" [nzLabel]="b.name" />
-        }
-      </nz-select>
-
-      <nz-select
         [ngModel]="stateFilter()"
         (ngModelChange)="stateFilter.set($event)"
         style="width: 175px"
@@ -128,7 +116,7 @@
           <tr class="click-row" (click)="openDetail(r.apartment.code)">
             <td>
               <strong class="kv-num apt-code">{{ r.apartment.code }}</strong>
-              <div class="kv-caption">Block {{ r.apartment.building }} · Tầng {{ r.apartment.floor }}</div>
+              <div class="kv-caption">Tầng {{ r.apartment.floor }}</div>
             </td>
             <td>
               <strong>{{ r.submission?.owner || r.apartment.owner || '—' }}</strong>
@@ -345,7 +333,7 @@
       <section class="apt-info">
         <div class="apt-info__head">
           <div>
-            <div class="kv-overline">Block {{ row.apartment.building }} · Tầng {{ row.apartment.floor }}</div>
+            <div class="kv-overline">Chung cư Khuông Việt · Tầng {{ row.apartment.floor }}</div>
             <h2 class="head__apt kv-num">{{ row.apartment.code }}</h2>
           </div>
           <kv-status [meta]="APT_STATE_META[row.state]" />

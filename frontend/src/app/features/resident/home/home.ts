@@ -18,7 +18,7 @@ import { DatePipeKv, PeriodPipe, VndPipe } from '../../../shared/pipes/format.pi
       <section class="hero">
         <div>
           <div class="hero__greet">Khuông Việt Residence · Căn hộ của bạn</div>
-          <h1 class="hero__apt kv-num">{{ apartmentCode() }} · Block {{ apartmentCode()[0] }}</h1>
+          <h1 class="hero__apt kv-num">Căn hộ {{ apartmentCode() }} · Khuông Việt Residence</h1>
           <p class="hero__owner">{{ user()?.fullName }} · {{ user()?.householdHead ? 'Chủ hộ' : 'Thành viên hộ gia đình' }}</p>
         </div>
         <div class="hero__actions">

@@ -239,7 +239,7 @@ export class Buildings {
 
   protected readonly drawerOpen = signal(false);
   protected readonly editingCode = signal<string | null>(null);
-  protected draft: Building = { code: '', name: '', floors: 20, perFloor: 8, address: '' };
+  protected draft: Building = { code: 'KV', name: 'Chung cư Khuông Việt', floors: 16, perFloor: 14, address: '' };
 
   protected readonly rows = computed(() => {
     const apts = this.store.apartments();

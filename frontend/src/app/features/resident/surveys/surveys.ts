@@ -109,7 +109,7 @@ export class ResidentSurveys {
       this.msg.warning('Vui lòng trả lời tất cả các câu hỏi bắt buộc.');
       return;
     }
-    this.store.submitSurveyResponse(s.id);
+    this.store.submitSurveyResponse(s.id, this.answers, this.multiAnswers);
     this.activeId.set(null);
     this.msg.success('Cảm ơn bạn đã hoàn thành khảo sát!');
   }

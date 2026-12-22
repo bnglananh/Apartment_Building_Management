@@ -65,9 +65,11 @@ export class Invoices {
   protected readonly TABS = TABS;
   protected readonly fmt = Fmt;
 
-  protected readonly periods = [...new Set(this.store.invoices().map((i) => +i.period))]
-    .sort((a, b) => b - a)
-    .map((t) => new Date(t));
+  protected readonly periods = computed(() =>
+    [...new Set(this.store.invoices().map((i) => +i.period))]
+      .sort((a, b) => b - a)
+      .map((t) => new Date(t)),
+  );
 
   protected readonly tab = linkedSignal<Tab>(() => (TABS.some((t) => t.key === this.status()) ? (this.status() as Tab) : 'all'));
   /** Quá hạn thường nằm ở kỳ trước, nên mở từ link "quá hạn" thì xem mọi kỳ. */

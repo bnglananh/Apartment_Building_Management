@@ -37,4 +37,9 @@ public class VehicleController {
     public VehicleDto review(@PathVariable Long id, @RequestBody ReviewVehicleRequest req) {
         return vehicleService.review(id, req);
     }
+
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable Long id) {
+        vehicleService.deleteMyVehicle(id, currentUserService.requireUser());
+    }
 }

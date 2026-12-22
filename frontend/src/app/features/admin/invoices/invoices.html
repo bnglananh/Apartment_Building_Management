@@ -43,14 +43,8 @@
     <div class="filters">
       <nz-select class="f-period" [ngModel]="period()" (ngModelChange)="period.set($event)">
         <nz-option nzValue="all" nzLabel="Tất cả các kỳ" />
-        @for (p of periods; track +p) {
+        @for (p of periods(); track +p) {
           <nz-option [nzValue]="+p" [nzLabel]="periodLabel(p)" />
-        }
-      </nz-select>
-      <nz-select class="f-building" [ngModel]="building()" (ngModelChange)="building.set($event)">
-        <nz-option nzValue="all" nzLabel="Cả 2 tòa" />
-        @for (b of store.buildings; track b.code) {
-          <nz-option [nzValue]="b.code" [nzLabel]="b.name" />
         }
       </nz-select>
       <nz-input-wrapper class="f-search">

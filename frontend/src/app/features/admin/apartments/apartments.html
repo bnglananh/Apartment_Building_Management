@@ -1,19 +1,12 @@
 <kv-page-header
   title="Căn hộ"
-  [subtitle]="counts().total + ' căn · 2 tòa · ' + counts().occupied + ' căn đang ở, ' + counts().vacant + ' căn trống'"
+  [subtitle]="counts().total + ' căn · 16 tầng × 14 căn/tầng · ' + counts().occupied + ' căn đang ở, ' + counts().vacant + ' căn trống'"
 >
   <button nz-button><kv-icon name="download" [size]="16" class="btn-icon" />Xuất Excel</button>
   <button nz-button nzType="primary"><kv-icon name="add" [size]="16" class="btn-icon" />Thêm căn hộ</button>
 </kv-page-header>
 
 <section class="toolbar kv-card">
-  <nz-radio-group [ngModel]="building()" (ngModelChange)="building.set($event)" nzButtonStyle="solid">
-    <label nz-radio-button nzValue="all">Tất cả</label>
-    @for (b of store.buildings; track b.code) {
-      <label nz-radio-button [nzValue]="b.code">{{ b.name }}</label>
-    }
-  </nz-radio-group>
-
   <nz-select class="f-floor" nzPlaceHolder="Tầng" nzAllowClear [ngModel]="floor()" (ngModelChange)="floor.set($event)">
     @for (f of floors; track f) {
       <nz-option [nzValue]="f" [nzLabel]="'Tầng ' + f" />
@@ -82,7 +75,7 @@
         @for (a of t.data; track a.code) {
           <tr class="row" (click)="selected.set(a)">
             <td><span class="code kv-num">{{ a.code }}</span></td>
-            <td class="kv-secondary">Block {{ a.building }} · Tầng {{ a.floor }}</td>
+            <td class="kv-secondary">Tầng {{ a.floor }}</td>
             <td nzAlign="right" class="kv-num">{{ a.area.toLocaleString('vi-VN') }} m²</td>
             <td>
               @if (a.owner) {

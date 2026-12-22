@@ -38,6 +38,12 @@ public class ElectionController {
         return electionService.addCandidate(id, req, currentUserService.requireUser());
     }
 
+    @DeleteMapping("/{id}/candidates/{candidateId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ElectionDto removeCandidate(@PathVariable Long id, @PathVariable Long candidateId) {
+        return electionService.removeCandidate(id, candidateId, currentUserService.requireUser());
+    }
+
     @PostMapping("/{id}/open")
     @PreAuthorize("hasRole('ADMIN')")
     public ElectionDto open(@PathVariable Long id) {

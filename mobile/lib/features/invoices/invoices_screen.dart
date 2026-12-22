@@ -27,7 +27,7 @@ class InvoicesScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(AppSpace.s4, AppSpace.s6, AppSpace.s4, AppSpace.s6),
         children: [
-          const PageTitle('Hóa đơn', subtitle: 'Căn hộ A-05.03 · Block A'),
+          PageTitle('Hóa đơn', subtitle: 'Căn hộ ${AppStore.profile.apartmentCode} · Chung cư Khuông Việt'),
           const SizedBox(height: AppSpace.s6),
           Container(
             padding: const EdgeInsets.all(AppSpace.s4),

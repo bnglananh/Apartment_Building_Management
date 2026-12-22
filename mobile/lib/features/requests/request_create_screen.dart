@@ -86,7 +86,6 @@ class _RequestCreateScreenState extends State<RequestCreateScreen> {
     if (!formOk || _category == null) return;
 
     setState(() => _submitting = true);
-    await Future.delayed(const Duration(milliseconds: 500)); // TODO: POST /api/requests (multipart)
     AppStore.addRequest(
       title: _title.text.trim(),
       description: _description.text.trim(),

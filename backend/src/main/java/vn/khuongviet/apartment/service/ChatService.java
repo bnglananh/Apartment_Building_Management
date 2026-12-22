@@ -37,9 +37,9 @@ public class ChatService {
             Building b = user.getApartment().getBuilding();
             int floor = user.getApartment().getFloorNumber();
             allowed.add(roomRepo.findByRoomTypeAndBuildingId(RoomType.BUILDING, b.getId())
-                    .orElseGet(() -> createRoom(RoomType.BUILDING, "Kênh chung " + b.getName(), b, null, null)));
+                    .orElseGet(() -> createRoom(RoomType.BUILDING, "Kênh chung Khuông Việt", b, null, null)));
             allowed.add(roomRepo.findByRoomTypeAndBuildingIdAndFloorNumber(RoomType.FLOOR, b.getId(), floor)
-                    .orElseGet(() -> createRoom(RoomType.FLOOR, "Nhóm tầng " + floor + " · " + b.getName(), b, floor, null)));
+                    .orElseGet(() -> createRoom(RoomType.FLOOR, "Nhóm tầng " + floor, b, floor, null)));
             allowed.add(roomRepo.findByRoomTypeAndSupportUserId(RoomType.SUPPORT, user.getId())
                     .orElseGet(() -> createRoom(RoomType.SUPPORT, "Hỗ trợ · " + user.getApartment().getCode(), null, null, user)));
         }

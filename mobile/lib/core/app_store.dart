@@ -58,6 +58,7 @@ abstract final class AppStore {
   static int? _activeElectionId;
   static final _requestIds = <String, int>{};
   static final _bookingIds = <String, int>{};
+  static final _surveyOptionIds = <String, Map<String, int>>{};
   static final _unsubs = <void Function()>[];
 
   static String _bookingKey(AmenityBooking b) =>
@@ -379,15 +380,24 @@ abstract final class AppStore {
   static Future<void> loadSurveys() async {
     final data = await ApiClient.instance.get('/surveys') as List;
     final answered = <String, DateTime>{};
+    _surveyOptionIds.clear();
     surveys = data.map((raw) {
       final m = raw as Map<String, dynamic>;
       final id = '${m['id']}';
       if (m['answeredByMe'] == true) answered[id] = DateTime.now();
       final qs = (m['questions'] as List? ?? []).map((qRaw) {
         final q = qRaw as Map<String, dynamic>;
+        final qId = '${q['id']}';
+        final optMap = <String, int>{};
+        for (final o in (q['options'] as List? ?? [])) {
+          final om = o as Map<String, dynamic>;
+          final content = om['content'] as String? ?? '';
+          if (om['id'] is num) optMap[content] = (om['id'] as num).toInt();
+        }
+        _surveyOptionIds[qId] = optMap;
         final typeStr = (q['questionType'] as String? ?? 'SINGLE').toUpperCase();
         return SurveyQuestion(
-          id: '${q['id']}',
+          id: qId,
           text: q['content'] as String? ?? '',
           type: typeStr == 'MULTIPLE'
               ? QuestionType.multiple
@@ -395,9 +405,7 @@ abstract final class AppStore {
                   ? QuestionType.text
                   : QuestionType.single,
           required: q['required'] == true,
-          options: (q['options'] as List? ?? [])
-              .map((o) => (o as Map<String, dynamic>)['content'] as String? ?? '')
-              .toList(),
+          options: optMap.keys.toList(),
         );
       }).toList();
       return Survey(
@@ -606,10 +614,7 @@ abstract final class AppStore {
   }
 
   static void removeVehicle(Vehicle v) {
-    vehicles.value = [
-      for (final x in vehicles.value)
-        if (x.id != v.id) x,
-    ];
+    ApiClient.instance.delete('/vehicles/${v.id}').then((_) => loadVehicles());
   }
 
   static void addGuest({
@@ -639,13 +644,29 @@ abstract final class AppStore {
   static void submitSurvey(String surveyId, Map<String, Object> answers) {
     final payload = <Map<String, dynamic>>[];
     for (final e in answers.entries) {
-      if (e.value is String) {
-        payload.add({'questionId': int.tryParse(e.key), 'textAnswer': e.value});
+      final qId = int.tryParse(e.key);
+      if (qId == null) continue;
+      final val = e.value;
+      if (val is String) {
+        final optId = _surveyOptionIds[e.key]?[val];
+        if (optId != null) {
+          payload.add({'questionId': qId, 'optionIds': [optId]});
+        } else if (val.trim().isNotEmpty) {
+          payload.add({'questionId': qId, 'textAnswer': val.trim()});
+        }
+      } else if (val is List) {
+        final optIds = val
+            .map((lbl) => _surveyOptionIds[e.key]?['$lbl'])
+            .whereType<int>()
+            .toList();
+        if (optIds.isNotEmpty) {
+          payload.add({'questionId': qId, 'optionIds': optIds});
+        }
       }
     }
     surveyResponses.value = {...surveyResponses.value, surveyId: DateTime.now()};
     if (payload.isNotEmpty) {
-      ApiClient.instance.post('/surveys/$surveyId/responses', {'answers': payload});
+      ApiClient.instance.post('/surveys/$surveyId/responses', {'answers': payload}).then((_) => loadSurveys());
     }
   }
 
@@ -672,6 +693,7 @@ abstract final class AppStore {
 
   static void markRead(String id) {
     notifications.value = [for (final n in notifications.value) n.id == id ? n.markRead() : n];
+    ApiClient.instance.put('/notifications/$id/read');
   }
 
   static void markAllRead() {

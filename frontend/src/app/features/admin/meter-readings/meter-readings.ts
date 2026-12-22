@@ -48,12 +48,14 @@ export class MeterReadings {
   protected readonly floor = signal<number | 'all'>('all');
   protected readonly pendingOnly = signal(false);
   protected readonly dirty = signal(false);
-  protected readonly floors = [...new Set(this.store.readings().map((r) => +r.apartment.slice(2, 4)))];
+  protected readonly floors = computed(() =>
+    [...new Set(this.rows().map((r) => parseFloor(r.apartment)))].sort((a, b) => a - b),
+  );
 
   protected readonly visible = computed(() =>
     this.rows().filter(
       (r) =>
-        (this.floor() === 'all' || +r.apartment.slice(2, 4) === this.floor()) &&
+        (this.floor() === 'all' || parseFloor(r.apartment) === this.floor()) &&
         (!this.pendingOnly() || r.electricCur === null || r.waterCur === null),
     ),
   );
@@ -149,4 +151,9 @@ export class MeterReadings {
       },
     });
   }
+}
+
+function parseFloor(code: string): number {
+  const clean = code.includes('-') ? code.split('-')[1] : code;
+  return Number(clean.split('.')[0]) || 1;
 }

@@ -29,6 +29,11 @@ public class NotificationController {
         return Map.of("count", notificationService.unreadCount(currentUserService.requireUser().getId()));
     }
 
+    @PutMapping("/{id}/read")
+    public void markRead(@PathVariable Long id) {
+        notificationService.markRead(id, currentUserService.requireUser().getId());
+    }
+
     @PostMapping("/my/read-all")
     public void markAllRead() {
         notificationService.markAllRead(currentUserService.requireUser().getId());

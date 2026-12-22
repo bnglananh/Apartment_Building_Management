@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_store.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_theme.dart';
@@ -37,7 +38,7 @@ class InvoiceDetailScreen extends StatelessWidget {
                 Text(Fmt.vnd(invoice.total), style: AppText.figure(30)),
                 const SizedBox(height: AppSpace.s4),
                 _Meta(label: 'Mã hóa đơn', value: invoice.code),
-                _Meta(label: 'Căn hộ', value: 'A-05.03 · Block A'),
+                _Meta(label: 'Căn hộ', value: '${AppStore.profile.apartmentCode} · Khuông Việt'),
                 _Meta(label: 'Hạn thanh toán', value: Fmt.date(invoice.dueDate)),
                 if (invoice.paidAt != null)
                   _Meta(

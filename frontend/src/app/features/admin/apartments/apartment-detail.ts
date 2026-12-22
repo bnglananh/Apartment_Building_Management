@@ -48,7 +48,7 @@ export class ApartmentDetail {
   protected readonly facts = computed(() => {
     const a = this.apartment();
     return [
-      { label: 'Tòa · tầng', value: `Block ${a.building} · Tầng ${a.floor}` },
+      { label: 'Tầng', value: `Tầng ${a.floor}` },
       { label: 'Diện tích', value: `${a.area.toLocaleString('vi-VN')} m²` },
       { label: 'Phòng ngủ', value: `${a.bedrooms}` },
       { label: 'Chủ hộ', value: a.owner ?? '—' },

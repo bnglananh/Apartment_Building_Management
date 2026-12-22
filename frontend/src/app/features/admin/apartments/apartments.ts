@@ -51,7 +51,7 @@ export class Apartments {
   protected readonly store = inject(AppStore);
   protected readonly STATUS = APARTMENT_STATUS;
   protected readonly statuses = Object.keys(APARTMENT_STATUS) as ApartmentStatus[];
-  protected readonly floors = Array.from({ length: 20 }, (_, i) => i + 1);
+  protected readonly floors = Array.from({ length: 16 }, (_, i) => i + 1);
 
   protected readonly view = signal<View>((localStorage.getItem('kv.apt.view') as View) ?? 'table');
   protected readonly building = signal<string>('all');
@@ -98,11 +98,12 @@ export class Apartments {
   /** Sơ đồ tầng: mỗi tòa một khối, tầng cao ở trên. Căn không khớp bộ lọc hiện mờ thay vì ẩn để giữ hình khối. */
   protected readonly plan = computed(() => {
     const match = new Set(this.filtered().map((a) => a.code));
+    const maxFloors = this.store.buildings[0]?.floors ?? 16;
     return this.store.buildings
       .filter((b) => this.building() === 'all' || b.code === this.building())
       .map((b) => ({
         building: b,
-        floors: Array.from({ length: b.floors }, (_, i) => b.floors - i).map((f) => ({
+        floors: Array.from({ length: maxFloors }, (_, i) => maxFloors - i).map((f) => ({
           floor: f,
           units: this.store
             .apartments()

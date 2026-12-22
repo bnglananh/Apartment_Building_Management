@@ -10,6 +10,7 @@ import { NzRadioModule } from 'ng-zorro-antd/radio';
 import { NzSwitchModule } from 'ng-zorro-antd/switch';
 import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 
+import { AppStore } from '../../../core/api/app-store';
 import { QUESTION_TYPE, QuestionType, SurveyQuestionDraft } from '../../../core/api/models';
 import { Fmt } from '../../../core/format';
 import { Icon, IconName } from '../../../shared/components/icon';
@@ -73,6 +74,7 @@ const SAMPLE: SurveyQuestionDraft[] = [
   host: { class: 'kv-page' },
 })
 export class SurveyBuilder {
+  private readonly store = inject(AppStore);
   private readonly message = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('editor');
@@ -90,9 +92,7 @@ export class SurveyBuilder {
   protected readonly activeId = signal<string | null>(SAMPLE[0].id);
   protected readonly submitted = signal(false);
 
-  protected readonly audienceLabel = computed(() =>
-    ({ all: 'Toàn bộ cư dân · 320 căn', A: 'Cư dân Block A · 160 căn', B: 'Cư dân Block B · 160 căn' })[this.audience()],
-  );
+  protected readonly audienceLabel = computed(() => 'Toàn bộ cư dân · 224 căn');
 
   /** Lỗi theo câu hỏi (chỉ hiện sau khi bấm phát hành). */
   protected readonly errors = computed(() => {
@@ -191,7 +191,17 @@ export class SurveyBuilder {
       nzContent: `${this.questions().length} câu hỏi · ${this.audienceLabel()} · hạn ${this.deadline() ? Fmt.date(this.deadline()!) : 'không giới hạn'}. Cư dân sẽ nhận thông báo trên ứng dụng.`,
       nzOkText: 'Phát hành',
       nzCancelText: 'Xem lại',
-      nzOnOk: () => this.message.success('Đã phát hành khảo sát đến cư dân.'),
+      nzOnOk: () => {
+        void this.store
+          .createSurvey({
+            title: this.title().trim(),
+            description: this.description().trim(),
+            endAt: this.deadline() ?? new Date(Date.now() + 7 * 86_400_000),
+            anonymous: this.anonymous(),
+            questions: this.questions(),
+          })
+          .then(() => this.message.success('Đã phát hành khảo sát đến cư dân.'));
+      },
     });
   }
 

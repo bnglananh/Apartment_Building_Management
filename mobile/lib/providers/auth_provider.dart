@@ -61,7 +61,7 @@ class AuthProvider extends ChangeNotifier {
         fullName: fullName,
         salutation: parts.isNotEmpty ? parts.last : fullName,
         apartmentCode: aptCode,
-        building: aptCode.isNotEmpty ? 'Block ${aptCode[0]}' : '',
+        building: 'Chung cư Khuông Việt',
         phone: data['phone'] as String? ?? '',
       );
 

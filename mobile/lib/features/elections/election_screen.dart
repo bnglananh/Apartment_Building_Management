@@ -23,27 +23,8 @@ class ElectionScreen extends StatefulWidget {
 
 class _ElectionScreenState extends State<ElectionScreen> {
   final _selected = <String>{};
-  Timer? _liveFeed;
-  int _feedSeq = 0;
 
   Election get e => AppStore.election;
-
-  @override
-  void initState() {
-    super.initState();
-    // Giả lập phiếu của các căn khác đổ về realtime. TODO: SUBSCRIBE /topic/elections/{id}.
-    _liveFeed = Timer.periodic(const Duration(seconds: 4), (_) {
-      if (e.statusAt(DateTime.now()) == ElectionStatus.open) {
-        AppStore.simulateIncomingBallot(_feedSeq++);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _liveFeed?.cancel();
-    super.dispose();
-  }
 
   void _toggle(String id) {
     setState(() {
@@ -69,7 +50,7 @@ class _ElectionScreenState extends State<ElectionScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Căn A-05.03 bầu cho:', style: AppText.bodySecondary),
+            Text('Căn ${AppStore.profile.apartmentCode} bầu cho:', style: AppText.bodySecondary),
             const SizedBox(height: AppSpace.s2),
             for (final n in names)
               Padding(

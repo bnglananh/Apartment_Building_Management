@@ -59,6 +59,15 @@ public class NotificationService {
         return notificationRepo.countByUserIdAndReadFalse(userId);
     }
 
+    public void markRead(Long id, Long userId) {
+        notificationRepo.findById(id).ifPresent(n -> {
+            if (n.getUser().getId().equals(userId)) {
+                n.setRead(true);
+                notificationRepo.save(n);
+            }
+        });
+    }
+
     public void markAllRead(Long userId) {
         List<UserNotification> list = notificationRepo.findByUserIdOrderByCreatedAtDesc(userId);
         list.forEach(n -> n.setRead(true));

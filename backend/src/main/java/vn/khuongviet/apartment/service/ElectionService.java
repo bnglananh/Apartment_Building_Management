@@ -75,6 +75,12 @@ public class ElectionService {
         return toDto(electionRepo.save(e), actor);
     }
 
+    public ElectionDto removeCandidate(Long electionId, Long candidateId, User actor) {
+        Election e = electionRepo.findById(electionId).orElseThrow(() -> ApiException.notFound("Không tìm thấy cuộc bầu cử"));
+        e.getCandidates().removeIf(c -> c.getId().equals(candidateId));
+        return toDto(electionRepo.save(e), actor);
+    }
+
     public ElectionDto openElection(Long electionId, User actor) {
         Election e = electionRepo.findById(electionId).orElseThrow(() -> ApiException.notFound("Không tìm thấy cuộc bầu cử"));
         if (e.getCandidates().size() < e.getSeats()) {

@@ -81,6 +81,7 @@ export class AppStore {
   private readonly apartmentIds = new Map<string, number>();
   private readonly invoiceIds = new Map<string, number>();
   private readonly requestIds = new Map<string, number>();
+  private readonly surveyOptionIds = new Map<string, Map<string, number>>();
   private activeCampaignId: number | null = null;
   private activeElectionId: number | null = null;
   private readonly unsubs: (() => void)[] = [];
@@ -306,7 +307,7 @@ export class AppStore {
     this.buildingList.set(
       data.map((b) => {
         this.buildingIds.set(b.code, b.id);
-        return { code: b.code, name: b.name, floors: b.totalFloors, perFloor: 8, address: b.address };
+        return { code: b.code, name: b.name, floors: b.totalFloors, perFloor: 14, address: b.address };
       }),
     );
   }
@@ -666,6 +667,7 @@ export class AppStore {
 
   private async loadSurveys() {
     const data = await firstValueFrom(this.api.get<any[]>('/surveys'));
+    this.surveyOptionIds.clear();
     this.surveys.set(
       data.map((s) => ({
         id: String(s.id),
@@ -676,13 +678,18 @@ export class AppStore {
         anonymous: Boolean(s.anonymous),
         responsesCount: Number(s.responseCount ?? 0),
         answeredByMe: Boolean(s.answeredByMe),
-        questions: (s.questions ?? []).map((q: any) => ({
-          id: String(q.id),
-          text: q.content,
-          type: String(q.questionType).toLowerCase() as QuestionType,
-          required: Boolean(q.required),
-          options: (q.options ?? []).map((o: any) => o.content),
-        })),
+        questions: (s.questions ?? []).map((q: any) => {
+          const optMap = new Map<string, number>();
+          for (const o of q.options ?? []) optMap.set(o.content, Number(o.id));
+          this.surveyOptionIds.set(String(q.id), optMap);
+          return {
+            id: String(q.id),
+            text: q.content,
+            type: String(q.questionType).toLowerCase() as QuestionType,
+            required: Boolean(q.required),
+            options: (q.options ?? []).map((o: any) => o.content),
+          };
+        }),
       })),
     );
   }
@@ -887,6 +894,15 @@ export class AppStore {
         );
       }
     }
+  }
+
+  async generateInvoices(period: Date): Promise<{ created: number; skipped: number; warnings: string[] }> {
+    const billingPeriod = `${period.getFullYear()}-${String(period.getMonth() + 1).padStart(2, '0')}`;
+    const res = await firstValueFrom(
+      this.api.post<{ created: number; skipped: number; warnings: string[] }>('/invoices/generate', { billingPeriod }),
+    );
+    await this.loadInvoices(true);
+    return res;
   }
 
   setInvoiceStatus(code: string, status: Invoice['status']) {
@@ -1101,10 +1117,48 @@ export class AppStore {
     );
   }
 
-  submitSurveyResponse(id: string) {
-    this.surveys.update((list) =>
-      list.map((s) => (s.id === id ? { ...s, answeredByMe: true, responsesCount: s.responsesCount + 1 } : s)),
+  async createSurvey(req: {
+    title: string;
+    description: string;
+    endAt: Date;
+    anonymous: boolean;
+    questions: { text: string; type: QuestionType; required: boolean; options: string[] }[];
+  }) {
+    await firstValueFrom(
+      this.api.post('/surveys', {
+        title: req.title,
+        description: req.description,
+        startAt: new Date().toISOString().slice(0, 19),
+        endAt: req.endAt.toISOString().slice(0, 19),
+        anonymous: req.anonymous,
+        questions: req.questions.map((q) => ({
+          content: q.text,
+          questionType: q.type.toUpperCase(),
+          required: q.required,
+          options: q.options,
+        })),
+      }),
     );
+    await this.loadSurveys();
+  }
+
+  submitSurveyResponse(id: string, singleAnswers: Record<string, string> = {}, multiAnswers: Record<string, string[]> = {}) {
+    const survey = this.surveys().find((s) => s.id === id);
+    if (!survey) return;
+    const answers = survey.questions
+      .map((q) => {
+        if (q.type === 'text') {
+          const txt = singleAnswers[q.id]?.trim();
+          return txt ? { questionId: Number(q.id), textAnswer: txt } : null;
+        }
+        const optMap = this.surveyOptionIds.get(q.id);
+        const chosenLabels = q.type === 'multiple' ? (multiAnswers[q.id] ?? []) : singleAnswers[q.id] ? [singleAnswers[q.id]] : [];
+        const optionIds = chosenLabels.map((lbl) => optMap?.get(lbl)).filter((x): x is number => x != null);
+        return optionIds.length ? { questionId: Number(q.id), optionIds } : null;
+      })
+      .filter(Boolean);
+
+    void firstValueFrom(this.api.post(`/surveys/${id}/responses`, { answers })).then(() => this.loadSurveys());
   }
 
   castResidentVote(candidateIds: string[]) {
@@ -1116,18 +1170,37 @@ export class AppStore {
     ).then(() => this.loadElections());
   }
 
-  simulateBallot(_seed: number) {
-    // Kết quả bầu cử được cập nhật trực tiếp từ WebSocket STOMP /topic/elections/{id}
-    void this.loadElections();
+  closeElection() {
+    if (!this.activeElectionId) return;
+    void firstValueFrom(this.api.post(`/elections/${this.activeElectionId}/close`, {})).then(() => this.loadElections());
   }
 
   addCandidate(c: Candidate) {
-    this.candidates.update((list) => [...list, c]);
-    this.votes.update((v) => ({ ...v, [c.id]: 0 }));
+    if (!this.activeElectionId) return;
+    const matchedUser = this.userAccounts().find(
+      (u) => u.apartment === c.apartment || u.fullName.toLowerCase() === c.name.toLowerCase(),
+    );
+    if (!matchedUser) {
+      this.candidates.update((list) => [...list, c]);
+      this.votes.update((v) => ({ ...v, [c.id]: 0 }));
+      return;
+    }
+    void firstValueFrom(
+      this.api.post(`/elections/${this.activeElectionId}/candidates`, {
+        userId: Number(matchedUser.id),
+        bio: c.bio,
+      }),
+    ).then(() => this.loadElections());
   }
 
   removeCandidate(id: string) {
-    this.candidates.update((list) => list.filter((c) => c.id !== id));
+    if (!this.activeElectionId || !/^\d+$/.test(id)) {
+      this.candidates.update((list) => list.filter((c) => c.id !== id));
+      return;
+    }
+    void firstValueFrom(
+      this.api.delete(`/elections/${this.activeElectionId}/candidates/${id}`),
+    ).then(() => this.loadElections());
   }
 }
 

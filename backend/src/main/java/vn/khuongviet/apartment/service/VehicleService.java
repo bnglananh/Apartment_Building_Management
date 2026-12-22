@@ -66,6 +66,17 @@ public class VehicleService {
         return toDto(vehicleRepo.save(v));
     }
 
+    public void deleteMyVehicle(Long id, User user) {
+        Vehicle v = vehicleRepo.findById(id).orElseThrow(() -> ApiException.notFound("Không tìm thấy đăng ký xe"));
+        if (user.getApartment() == null || !v.getApartment().getId().equals(user.getApartment().getId())) {
+            throw ApiException.forbidden("Không có quyền xóa phương tiện này");
+        }
+        if (v.getStatus() == VehicleStatus.APPROVED) {
+            throw ApiException.badRequest("Không thể tự xóa xe đã duyệt");
+        }
+        vehicleRepo.delete(v);
+    }
+
     private VehicleDto toDto(Vehicle v) {
         return new VehicleDto(
                 v.getId(), v.getApartment().getId(), v.getApartment().getCode(), v.getVehicleType(),

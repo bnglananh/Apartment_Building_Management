@@ -77,14 +77,29 @@ public class DataSeeder implements CommandLineRunner {
     public void run(String... args) {
         if (buildingRepo.count() > 0) return;
 
-        Building blockA = saveBuilding("A", "Block A", 20, "341 Khuông Việt, P. Phú Trung, Q. Tân Phú, TP.HCM");
-        Building blockB = saveBuilding("B", "Block B", 20, "343 Khuông Việt, P. Phú Trung, Q. Tân Phú, TP.HCM");
+        Building mainBld = saveBuilding("KV", "Chung cư Khuông Việt", 16, "341 Khuông Việt, P. Phú Trung, Q. Tân Phú, TP.HCM");
 
-        Apartment a0503 = createApt("A-05.03", blockA, 5, new BigDecimal("78.50"), 2, ApartmentStatus.OCCUPIED);
-        Apartment a0501 = createApt("A-05.01", blockA, 5, new BigDecimal("68.20"), 2, ApartmentStatus.OCCUPIED);
-        Apartment a0804 = createApt("A-08.04", blockA, 8, new BigDecimal("92.40"), 3, ApartmentStatus.OCCUPIED);
-        Apartment b1206 = createApt("B-12.06", blockB, 12, new BigDecimal("68.20"), 2, ApartmentStatus.OCCUPIED);
-        Apartment b0302 = createApt("B-03.02", blockB, 3, new BigDecimal("56.50"), 1, ApartmentStatus.EMPTY);
+        // Sinh đủ 16 tầng × 14 căn = 224 căn hộ (01.01 .. 16.14)
+        Apartment[][] grid = new Apartment[17][15];
+        BigDecimal[] areas = {
+                new BigDecimal("56.50"), new BigDecimal("68.20"), new BigDecimal("78.50"),
+                new BigDecimal("92.40"), new BigDecimal("68.20"), new BigDecimal("78.50"), new BigDecimal("105.80")
+        };
+        for (int f = 1; f <= 16; f++) {
+            for (int u = 1; u <= 14; u++) {
+                String code = String.format("%02d.%02d", f, u);
+                BigDecimal area = areas[(u - 1) % areas.length];
+                int beds = area.compareTo(new BigDecimal("60")) < 0 ? 1 : (area.compareTo(new BigDecimal("85")) < 0 ? 2 : 3);
+                ApartmentStatus st = (f == 3 && u == 2) || (f == 10 && u == 14)
+                        ? ApartmentStatus.EMPTY
+                        : (f == 7 && u == 11 ? ApartmentStatus.RENOVATING : ApartmentStatus.OCCUPIED);
+                grid[f][u] = createApt(code, mainBld, f, area, beds, st);
+            }
+        }
+        Apartment a0503 = grid[5][3];
+        Apartment a0501 = grid[5][1];
+        Apartment a0804 = grid[8][4];
+        Apartment b1206 = grid[12][6];
 
         Resident minh = createResident(a0503, "Nguyễn Văn Minh", LocalDate.of(1988, 4, 14), "Nam", "079088001234", "0903412678", "minh.nguyen@gmail.com", "Chủ hộ", true);
         createResident(a0503, "Trần Thị Thu Trang", LocalDate.of(1990, 9, 22), "Nữ", "079190005678", "0908214900", null, "Vợ/Chồng", false);
@@ -131,7 +146,7 @@ public class DataSeeder implements CommandLineRunner {
 
         // Phản ánh
         saveRequest(a0503, cudan, "Rò rỉ nước dưới chậu rửa bếp", "Ống thoát nước dưới bồn rửa có nước nhỏ giọt khi xả mạnh.", "Nước", RequestStatus.ASSIGNED, tech, "Kỹ thuật sẽ kiểm tra trong chiều nay.");
-        saveRequest(b1206, uHong, "Thang máy số 3 Block B kêu lạ", "Khi dừng tầng 12 có tiếng rít nhẹ ở cửa thang.", "Thang máy", RequestStatus.NEW, null, null);
+        saveRequest(b1206, uHong, "Thang máy số 2 kêu lạ", "Khi dừng tầng 12 có tiếng rít nhẹ ở cửa thang.", "Thang máy", RequestStatus.NEW, null, null);
         saveRequest(a0503, cudan, "Thay bóng đèn hành lang trước căn", "Đèn cảm biến hành lang chập chờn vào buổi tối.", "Điện", RequestStatus.DONE, tech, "Đã thay bóng LED mới.");
 
         // Xe
@@ -147,8 +162,8 @@ public class DataSeeder implements CommandLineRunner {
 
         // Tiện ích & lịch đặt
         Amenity bbq = createAmenity("Khu BBQ sân vườn", "Không gian nướng ngoài trời cho tối đa 15 người.", "Tầng trệt · Khu công viên nội khu", LocalTime.of(9, 0), LocalTime.of(21, 0), 3, new BigDecimal("150000"));
-        Amenity hall = createAmenity("Phòng sinh hoạt cộng đồng", "Phòng điều hòa phục vụ họp nhóm, sinh nhật, sức chứa 40 khách.", "Tầng 2 · Block A", LocalTime.of(8, 0), LocalTime.of(22, 0), 4, new BigDecimal("200000"));
-        createAmenity("Sân cầu lông ngoài trời", "Sân tiêu chuẩn có đèn chiếu sáng buổi tối.", "Tầng trệt · Phía sau Block B", LocalTime.of(6, 0), LocalTime.of(21, 0), 2, new BigDecimal("80000"));
+        Amenity hall = createAmenity("Phòng sinh hoạt cộng đồng", "Phòng điều hòa phục vụ họp nhóm, sinh nhật, sức chứa 40 khách.", "Tầng 2 · Chung cư Khuông Việt", LocalTime.of(8, 0), LocalTime.of(22, 0), 4, new BigDecimal("200000"));
+        createAmenity("Sân cầu lông ngoài trời", "Sân tiêu chuẩn có đèn chiếu sáng buổi tối.", "Tầng trệt · Khuôn viên sau", LocalTime.of(6, 0), LocalTime.of(21, 0), 2, new BigDecimal("80000"));
 
         AmenityBooking bk = new AmenityBooking();
         bk.setAmenity(bbq);
@@ -173,9 +188,9 @@ public class DataSeeder implements CommandLineRunner {
         bookingRepo.save(bk2);
 
         // Thông báo
-        saveAnnouncement("Lịch bảo trì định kỳ thang máy Block A",
-                "Ban quản lý thông báo bảo trì thang máy số 1 & 2 Block A vào sáng thứ Bảy từ 08:30 đến 11:30.",
-                AnnouncementScope.BUILDING, blockA, null, null, admin, true);
+        saveAnnouncement("Lịch bảo trì định kỳ thang máy",
+                "Ban quản lý thông báo bảo trì thang máy số 1 & 2 vào sáng thứ Bảy từ 08:30 đến 11:30.",
+                AnnouncementScope.ALL, mainBld, null, null, admin, true);
         saveAnnouncement("Mở đợt kê khai nhân khẩu định kỳ kỳ II/2026",
                 "Đề nghị các chủ hộ kiểm tra và cập nhật danh sách nhân khẩu đang cư trú tại căn hộ trước ngày 31/12/2026.",
                 AnnouncementScope.ALL, null, null, null, bqt, true);
@@ -183,24 +198,24 @@ public class DataSeeder implements CommandLineRunner {
         UserNotification n1 = new UserNotification();
         n1.setUser(cudan);
         n1.setTitle("Có hóa đơn mới kỳ " + period);
-        n1.setBody("Hóa đơn căn A-05.03 đã phát hành. Vui lòng thanh toán trước hạn.");
+        n1.setBody("Hóa đơn căn 05.03 đã phát hành. Vui lòng thanh toán trước hạn.");
         n1.setNotifType("INVOICE");
         notificationRepo.save(n1);
 
         UserNotification n2 = new UserNotification();
         n2.setUser(admin);
         n2.setTitle("Kê khai mới chờ duyệt");
-        n2.setBody("Căn A-05.03 · Nguyễn Văn Minh vừa nộp bản kê khai nhân khẩu.");
+        n2.setBody("Căn 05.03 · Nguyễn Văn Minh vừa nộp bản kê khai nhân khẩu.");
         n2.setNotifType("DECLARATION");
         notificationRepo.save(n2);
 
         // Chat rooms & messages
-        ChatRoom rBldA = saveRoom(RoomType.BUILDING, "Kênh chung Block A", blockA, null, null);
-        ChatRoom rFloor5 = saveRoom(RoomType.FLOOR, "Nhóm tầng 5 · Block A", blockA, 5, null);
-        ChatRoom rSup = saveRoom(RoomType.SUPPORT, "Hỗ trợ · A-05.03", null, null, cudan);
-        saveMsg(rBldA, bqt, "Kính chào quý cư dân Block A. Lịch bảo trì thang máy diễn ra sáng thứ Bảy tuần này.");
+        ChatRoom rBldA = saveRoom(RoomType.BUILDING, "Kênh chung Khuông Việt", mainBld, null, null);
+        ChatRoom rFloor5 = saveRoom(RoomType.FLOOR, "Nhóm tầng 5", mainBld, 5, null);
+        ChatRoom rSup = saveRoom(RoomType.SUPPORT, "Hỗ trợ · 05.03", null, null, cudan);
+        saveMsg(rBldA, bqt, "Kính chào quý cư dân Khuông Việt. Lịch bảo trì thang máy diễn ra sáng thứ Bảy tuần này.");
         saveMsg(rFloor5, cudan, "Chào cả tầng 5, tối nay có nhà nào đặt giao hàng chung không ạ?");
-        saveMsg(rSup, cudan, "Nhờ BQL kiểm tra giúp thẻ gửi xe điện căn A-05.03 ạ.");
+        saveMsg(rSup, cudan, "Nhờ BQL kiểm tra giúp thẻ gửi xe điện căn 05.03 ạ.");
         saveMsg(rSup, admin, "BQL đã tiếp nhận hồ sơ, tổ bảo vệ sẽ duyệt trong hôm nay ạ.");
 
         // Đợt kê khai & 1 bản nộp mẫu
@@ -272,7 +287,7 @@ public class DataSeeder implements CommandLineRunner {
         el.setStatus(ElectionStatus.OPEN);
         addCand(el, bqt, "Kỹ sư xây dựng, 5 năm kinh nghiệm quản lý vận hành tòa nhà.");
         addCand(el, uHong, "Kế toán trưởng, mong muốn minh bạch quỹ bảo trì chung cư.");
-        addCand(el, cudan, "Cư dân Block A, quan tâm an ninh PCCC và cảnh quan nội khu.");
+        addCand(el, cudan, "Cư dân tầng 5, quan tâm an ninh PCCC và cảnh quan nội khu.");
         electionRepo.save(el);
     }
 

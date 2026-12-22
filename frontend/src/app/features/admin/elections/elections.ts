@@ -19,7 +19,7 @@ interface FeedItem {
   at: Date;
 }
 
-/** Bầu cử: quản lý ứng viên + kết quả trực tiếp (giả lập phiếu realtime, thanh kết quả chuyển động 400ms). */
+/** Bầu cử: quản lý ứng viên + kết quả trực tiếp qua WebSocket STOMP. */
 @Component({
   selector: 'kv-elections',
   imports: [FormsModule, NzButtonModule, NzInputModule, NzModalModule, NzSelectModule, NzTooltipModule, PageHeader, Icon, NumPipe, KvDatePipe],
@@ -79,22 +79,8 @@ export class Elections {
   });
 
   constructor() {
-    let seed = 1;
     const tick = setInterval(() => this.now.set(new Date()), 1000);
-    const ballot = setInterval(() => {
-      if (!this.live() || this.ended()) return;
-      const before = this.store.votes();
-      this.store.simulateBallot(seed++);
-      const after = this.store.votes();
-      this.bumped.set(new Set(Object.keys(after).filter((k) => after[k] !== before[k])));
-      const pool = this.residents();
-      const apt = pool[(seed * 37) % pool.length].code;
-      this.feed.update((f) => [{ id: seed, apartment: apt, at: new Date() }, ...f].slice(0, 6));
-    }, 2600);
-    inject(DestroyRef).onDestroy(() => {
-      clearInterval(tick);
-      clearInterval(ballot);
-    });
+    inject(DestroyRef).onDestroy(() => clearInterval(tick));
   }
 
   protected pad(n: number) {
@@ -114,6 +100,7 @@ export class Elections {
       nzOkDanger: true,
       nzCancelText: 'Hủy',
       nzOnOk: () => {
+        this.store.closeElection();
         this.ended.set(true);
         this.message.success('Đã kết thúc bầu cử và công bố kết quả.');
       },

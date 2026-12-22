@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'dart:math' as math;
 
-import '../../core/demo_data.dart';
-import '../../core/demo_store.dart';
+import '../../core/app_store.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_icons.dart';
@@ -28,7 +27,7 @@ class HomeTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
-    final current = DemoData.invoices.first;
+    final current = AppStore.invoices.first;
 
     return ListView(
       padding: EdgeInsets.zero,
@@ -73,12 +72,12 @@ class HomeTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpace.s2),
-        for (var i = 0; i < DemoData.announcements.length; i++)
+        for (var i = 0; i < AppStore.announcements.length; i++)
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpace.s4, 0, AppSpace.s4, AppSpace.s3),
             child: StaggerIn(
               index: i,
-              child: AnnouncementTile(item: DemoData.announcements[i]),
+              child: AnnouncementTile(item: AppStore.announcements[i]),
             ),
           ),
         const SizedBox(height: AppSpace.s6),
@@ -92,7 +91,7 @@ class _Greeting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const p = DemoData.profile;
+    final p = AppStore.profile;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -220,7 +219,7 @@ class _BellButtonState extends State<_BellButton> with SingleTickerProviderState
   void initState() {
     super.initState();
     Future.delayed(const Duration(milliseconds: 600), () {
-      if (!mounted || DemoStore.unreadCount == 0 || AppMotion.reduced(context)) return;
+      if (!mounted || AppStore.unreadCount == 0 || AppMotion.reduced(context)) return;
       _shake.forward(from: 0);
     });
   }
@@ -234,7 +233,7 @@ class _BellButtonState extends State<_BellButton> with SingleTickerProviderState
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-      valueListenable: DemoStore.notifications,
+      valueListenable: AppStore.notifications,
       builder: (context, list, _) {
         final unread = list.where((n) => !n.read).length;
         return IconButton(

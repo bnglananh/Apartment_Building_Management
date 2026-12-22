@@ -45,10 +45,10 @@ export class Login {
     }
     this.submitting.set(true);
     const { username, password } = this.form.getRawValue();
-    const user = await this.auth.loginAsync(username, password);
+    const { user, error } = await this.auth.loginAsync(username, password);
     this.submitting.set(false);
     if (!user) {
-      this.error.set('Tên đăng nhập hoặc mật khẩu không đúng.');
+      this.error.set(error || 'Tên đăng nhập hoặc mật khẩu không đúng.');
       return;
     }
     const target = this.next() || (user.role === 'RESIDENT' ? '/resident/home' : '/admin/dashboard');

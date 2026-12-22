@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../core/demo_store.dart';
+import '../../core/app_store.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_theme.dart';
@@ -87,7 +87,7 @@ class _RequestCreateScreenState extends State<RequestCreateScreen> {
 
     setState(() => _submitting = true);
     await Future.delayed(const Duration(milliseconds: 500)); // TODO: POST /api/requests (multipart)
-    DemoStore.addRequest(
+    AppStore.addRequest(
       title: _title.text.trim(),
       description: _description.text.trim(),
       category: _category!,

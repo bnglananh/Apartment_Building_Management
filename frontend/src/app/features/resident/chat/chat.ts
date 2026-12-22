@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzInputModule } from 'ng-zorro-antd/input';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Icon } from '../../../shared/components/icon';
 import { PageHeader } from '../../../shared/components/page-header';
@@ -138,7 +138,7 @@ import { DateTimePipeKv } from '../../../shared/pipes/format.pipes';
   `,
 })
 export class ResidentChat {
-  private readonly store = inject(DemoStore);
+  private readonly store = inject(AppStore);
   private readonly auth = inject(AuthService);
 
   protected readonly rooms = computed(() => this.store.chatRooms().slice(0, 4));

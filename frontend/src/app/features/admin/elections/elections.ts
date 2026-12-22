@@ -7,7 +7,7 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 import { FormsModule } from '@angular/forms';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { Fmt } from '../../../core/format';
 import { Icon } from '../../../shared/components/icon';
 import { PageHeader } from '../../../shared/components/page-header';
@@ -29,7 +29,7 @@ interface FeedItem {
   host: { class: 'kv-page' },
 })
 export class Elections {
-  protected readonly store = inject(DemoStore);
+  protected readonly store = inject(AppStore);
   private readonly message = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
 

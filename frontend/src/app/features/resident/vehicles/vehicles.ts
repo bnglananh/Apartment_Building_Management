@@ -7,7 +7,7 @@ import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { AuthService } from '../../../core/auth/auth.service';
 import { VEHICLE_STATUS, VEHICLE_TYPE, VehicleType } from '../../../core/api/models';
 import { Icon } from '../../../shared/components/icon';
@@ -95,7 +95,7 @@ import { StatusTag } from '../../../shared/components/status-tag';
   `,
 })
 export class ResidentVehicles {
-  private readonly store = inject(DemoStore);
+  private readonly store = inject(AppStore);
   private readonly auth = inject(AuthService);
   private readonly msg = inject(NzMessageService);
 

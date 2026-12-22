@@ -4,7 +4,7 @@ import { NzBadgeModule } from 'ng-zorro-antd/badge';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDropdownModule } from 'ng-zorro-antd/dropdown';
 
-import { DemoStore } from '../../core/api/demo-store';
+import { AppStore } from '../../core/api/app-store';
 import { AuthService } from '../../core/auth/auth.service';
 import { Icon, IconName } from '../../shared/components/icon';
 
@@ -222,7 +222,7 @@ interface ResidentNav {
 export class ResidentLayout {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
-  protected readonly store = inject(DemoStore);
+  protected readonly store = inject(AppStore);
 
   protected readonly user = this.auth.currentUser;
   protected readonly initials = computed(() => {

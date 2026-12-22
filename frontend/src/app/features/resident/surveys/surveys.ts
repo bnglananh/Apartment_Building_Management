@@ -6,7 +6,7 @@ import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzRadioModule } from 'ng-zorro-antd/radio';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { Survey } from '../../../core/api/models';
 import { PageHeader } from '../../../shared/components/page-header';
 import { StatusTag } from '../../../shared/components/status-tag';
@@ -79,7 +79,7 @@ import { DatePipeKv } from '../../../shared/pipes/format.pipes';
   `,
 })
 export class ResidentSurveys {
-  protected readonly store = inject(DemoStore);
+  protected readonly store = inject(AppStore);
   private readonly msg = inject(NzMessageService);
 
   protected readonly activeId = signal<string | null>(null);

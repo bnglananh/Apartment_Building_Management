@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
-import '../../core/demo_store.dart';
+import '../../core/app_store.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_icons.dart';
@@ -21,7 +21,7 @@ class RequestDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-      valueListenable: DemoStore.requests,
+      valueListenable: AppStore.requests,
       builder: (context, list, _) {
         final r = list.firstWhere((x) => x.code == code);
         return Scaffold(
@@ -73,7 +73,7 @@ class RequestDetailScreen extends StatelessWidget {
       ),
     );
     if (ok != true) return;
-    DemoStore.updateRequest(
+    AppStore.updateRequest(
       r.copyWith(
         history: [...r.history, RequestEvent(RequestStatus.cancelled, DateTime.now(), 'Cư dân đã hủy')],
       ),
@@ -325,7 +325,7 @@ class _RatingState extends State<_Rating> {
             FilledButton(
               onPressed: _stars == 0
                   ? null
-                  : () => DemoStore.updateRequest(widget.request.copyWith(rating: _stars)),
+                  : () => AppStore.updateRequest(widget.request.copyWith(rating: _stars)),
               child: const Text('Gửi đánh giá'),
             ),
           ],

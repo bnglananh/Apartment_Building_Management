@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/demo_store.dart';
+import '../../core/app_store.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_icons.dart';
@@ -33,12 +33,12 @@ class ChatRoomsScreen extends StatelessWidget {
         children: [
           const PageTitle('Cộng đồng', subtitle: 'Kênh tòa nhà, nhóm tầng và nhắn tin với ban quản lý.'),
           const SizedBox(height: AppSpace.s6),
-          for (var i = 0; i < DemoStore.rooms.length; i++)
+          for (var i = 0; i < AppStore.rooms.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpace.s3),
               child: StaggerIn(
                 index: i,
-                child: _RoomTile(room: DemoStore.rooms[i]),
+                child: _RoomTile(room: AppStore.rooms[i]),
               ),
             ),
         ],
@@ -55,7 +55,7 @@ class _RoomTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-      valueListenable: DemoStore.messages[room.id]!,
+      valueListenable: AppStore.messages[room.id]!,
       builder: (context, msgs, _) {
         final last = msgs.isEmpty ? null : msgs.last;
         return SectionCard(

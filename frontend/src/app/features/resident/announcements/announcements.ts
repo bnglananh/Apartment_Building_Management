@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { PageHeader } from '../../../shared/components/page-header';
 import { StatusTag } from '../../../shared/components/status-tag';
 import { DateTimePipeKv } from '../../../shared/pipes/format.pipes';
@@ -48,5 +48,5 @@ import { DateTimePipeKv } from '../../../shared/pipes/format.pipes';
   `,
 })
 export class ResidentAnnouncements {
-  protected readonly store = inject(DemoStore);
+  protected readonly store = inject(AppStore);
 }

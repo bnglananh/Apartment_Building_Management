@@ -33,6 +33,10 @@ public class AnnouncementController {
         return announcementService.create(req, currentUserService.requireUser());
     }
 
+    @PutMapping("/{id}/pin")
+    @PreAuthorize("hasAnyRole('ADMIN','BOARD')")
+    public AnnouncementDto togglePin(@PathVariable Long id) { return announcementService.togglePin(id); }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','BOARD')")
     public void delete(@PathVariable Long id) { announcementService.delete(id); }

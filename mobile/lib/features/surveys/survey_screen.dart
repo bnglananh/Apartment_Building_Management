@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/demo_store.dart';
+import '../../core/app_store.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_icons.dart';
@@ -79,7 +79,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
       }
       return;
     }
-    DemoStore.submitSurvey(s.id, {
+    AppStore.submitSurvey(s.id, {
       ..._single,
       for (final e in _multiple.entries) e.key: e.value.toList(),
       for (final e in _text.entries)
@@ -90,7 +90,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-      valueListenable: DemoStore.surveyResponses,
+      valueListenable: AppStore.surveyResponses,
       builder: (context, responses, _) {
         final answeredAt = responses[s.id];
         final open = s.isOpenAt(DateTime.now());

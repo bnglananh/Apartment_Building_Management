@@ -10,7 +10,7 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSwitchModule } from 'ng-zorro-antd/switch';
 import { NzTableModule } from 'ng-zorro-antd/table';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { ROLE_LABEL, Role, UserAccount } from '../../../core/api/models';
 import { Icon } from '../../../shared/components/icon';
 import { PageHeader } from '../../../shared/components/page-header';
@@ -216,7 +216,7 @@ import { DatePipeKv } from '../../../shared/pipes/format.pipes';
   `,
 })
 export class Users {
-  private readonly store = inject(DemoStore);
+  private readonly store = inject(AppStore);
   private readonly msg = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
 

@@ -8,7 +8,7 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { APARTMENT_STATUS, Apartment, ApartmentStatus } from '../../../core/api/models';
 import { EmptyState } from '../../../shared/components/empty-state';
 import { Icon } from '../../../shared/components/icon';
@@ -48,7 +48,7 @@ export class Apartments {
   /** ?q=A-05.03 từ ô tìm kiếm trên header */
   readonly q = input<string>();
 
-  protected readonly store = inject(DemoStore);
+  protected readonly store = inject(AppStore);
   protected readonly STATUS = APARTMENT_STATUS;
   protected readonly statuses = Object.keys(APARTMENT_STATUS) as ApartmentStatus[];
   protected readonly floors = Array.from({ length: 20 }, (_, i) => i + 1);

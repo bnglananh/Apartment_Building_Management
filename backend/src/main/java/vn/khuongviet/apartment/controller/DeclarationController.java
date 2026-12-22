@@ -38,6 +38,17 @@ public class DeclarationController {
         return declarationService.listSubmissions(campaignId);
     }
 
+    @GetMapping("/campaigns/{campaignId}/my")
+    public DeclarationSubmissionDto mySubmission(@PathVariable Long campaignId) {
+        return declarationService.mySubmission(campaignId, currentUserService.requireUser());
+    }
+
+    @PostMapping("/campaigns/{campaignId}/remind/{apartmentId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public void remind(@PathVariable Long campaignId, @PathVariable Long apartmentId) {
+        declarationService.remindApartment(campaignId, apartmentId);
+    }
+
     @PutMapping("/submissions/{id}/review")
     @PreAuthorize("hasRole('ADMIN')")
     public DeclarationSubmissionDto review(@PathVariable Long id, @RequestBody ReviewDeclarationRequest req) {

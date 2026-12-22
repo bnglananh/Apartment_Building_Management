@@ -9,7 +9,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 import { NzTableModule } from 'ng-zorro-antd/table';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { Building } from '../../../core/api/models';
 import { Icon } from '../../../shared/components/icon';
 import { PageHeader } from '../../../shared/components/page-header';
@@ -233,7 +233,7 @@ import { StatusTag } from '../../../shared/components/status-tag';
   `,
 })
 export class Buildings {
-  private readonly store = inject(DemoStore);
+  private readonly store = inject(AppStore);
   private readonly msg = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
 

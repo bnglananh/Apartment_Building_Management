@@ -18,7 +18,7 @@
     }
   </nz-select>
   <nz-select class="f-tech" nzPlaceHolder="Kỹ thuật viên" nzAllowClear [ngModel]="assignee()" (ngModelChange)="assignee.set($event)">
-    @for (t of store.technicians; track t) {
+    @for (t of store.technicians(); track t) {
       <nz-option [nzValue]="t" [nzLabel]="t" />
     }
   </nz-select>
@@ -160,7 +160,7 @@
           [ngModel]="pickTech()"
           (ngModelChange)="reassign(r, $event)"
         >
-          @for (t of store.technicians; track t) {
+          @for (t of store.technicians(); track t) {
             <nz-option [nzValue]="t" [nzLabel]="t" />
           }
         </nz-select>

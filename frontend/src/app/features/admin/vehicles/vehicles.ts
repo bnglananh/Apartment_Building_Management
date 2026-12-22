@@ -8,7 +8,7 @@ import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTableModule } from 'ng-zorro-antd/table';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { VEHICLE_STATUS, VEHICLE_TYPE, VehicleRecord, VehicleStatus } from '../../../core/api/models';
 import { Icon } from '../../../shared/components/icon';
 import { PageHeader } from '../../../shared/components/page-header';
@@ -154,7 +154,7 @@ import { DatePipeKv } from '../../../shared/pipes/format.pipes';
   `,
 })
 export class Vehicles {
-  private readonly store = inject(DemoStore);
+  private readonly store = inject(AppStore);
   private readonly msg = inject(NzMessageService);
 
   protected readonly vehicleType = VEHICLE_TYPE;

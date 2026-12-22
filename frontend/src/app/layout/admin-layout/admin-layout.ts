@@ -11,7 +11,7 @@ import { NzPopoverModule } from 'ng-zorro-antd/popover';
 import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 import { filter, map } from 'rxjs';
 
-import { DemoStore } from '../../core/api/demo-store';
+import { AppStore } from '../../core/api/app-store';
 import { ROLE_LABEL } from '../../core/api/models';
 import { AuthService } from '../../core/auth/auth.service';
 import { Fmt } from '../../core/format';
@@ -42,7 +42,7 @@ export class AdminLayout {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthService);
-  protected readonly store = inject(DemoStore);
+  protected readonly store = inject(AppStore);
 
   protected readonly menu = ADMIN_MENU;
   protected readonly collapsed = signal(localStorage.getItem('kv.sider') === 'collapsed');

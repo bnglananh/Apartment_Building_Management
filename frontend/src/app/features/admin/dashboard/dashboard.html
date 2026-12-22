@@ -15,7 +15,7 @@
     format="compact"
     [delta]="6.2"
     deltaLabel="so với cùng ngày kỳ trước"
-    [spark]="sparkRevenue"
+    [spark]="sparkRevenue()"
   />
   <kv-kpi
     class="kv-stagger"
@@ -55,7 +55,7 @@
         <p class="kv-caption">12 kỳ gần nhất · phí quản lý, điện, nước, gửi xe</p>
       </div>
     </header>
-    <kv-bar-chart [labels]="chartLabels" [series]="chartSeries" ariaLabel="Doanh thu phát hành và đã thu 12 kỳ gần nhất" />
+    <kv-bar-chart [labels]="chartLabels()" [series]="chartSeries()" ariaLabel="Doanh thu phát hành và đã thu 12 kỳ gần nhất" />
   </article>
 
   <div class="stack">

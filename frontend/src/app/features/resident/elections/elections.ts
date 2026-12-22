@@ -4,7 +4,7 @@ import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { PageHeader } from '../../../shared/components/page-header';
 import { StatusTag } from '../../../shared/components/status-tag';
 
@@ -112,7 +112,7 @@ import { StatusTag } from '../../../shared/components/status-tag';
   `,
 })
 export class ResidentElections {
-  protected readonly store = inject(DemoStore);
+  protected readonly store = inject(AppStore);
   private readonly msg = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
 

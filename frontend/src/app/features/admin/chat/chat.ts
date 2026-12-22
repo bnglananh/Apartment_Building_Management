@@ -14,7 +14,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { APARTMENT_STATUS, ChatMessage, ChatRoom, ChatRoomType, REQUEST_STATUS } from '../../../core/api/models';
 import { Fmt, sameDay } from '../../../core/format';
 import { Icon, IconName } from '../../../shared/components/icon';
@@ -53,7 +53,7 @@ interface DayGroup {
   host: { class: 'kv-page' },
 })
 export class Chat {
-  protected readonly store = inject(DemoStore);
+  protected readonly store = inject(AppStore);
   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
   private readonly composer = viewChild<ElementRef<HTMLTextAreaElement>>('composer');
 

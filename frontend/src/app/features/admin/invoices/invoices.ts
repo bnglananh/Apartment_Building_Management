@@ -10,7 +10,7 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { INVOICE_STATUS, Invoice, InvoiceStatus } from '../../../core/api/models';
 import { Fmt, sameDay } from '../../../core/format';
 import { EmptyState } from '../../../shared/components/empty-state';
@@ -54,7 +54,7 @@ const TABS: { key: Tab; label: string }[] = [
   host: { class: 'kv-page' },
 })
 export class Invoices {
-  protected readonly store = inject(DemoStore);
+  protected readonly store = inject(AppStore);
   private readonly message = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
 

@@ -18,25 +18,32 @@ interface LoginResponse {
   email?: string;
 }
 
+export interface LoginResult {
+  user: StaffUser | null;
+  error?: string;
+}
+
+/**
+ * Xác thực trực tiếp qua Backend Spring Boot (`POST /api/auth/login`), lưu JWT Bearer token.
+ * Không còn chế độ đăng nhập mock/demo.
+ */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly user = signal<StaffUser | null>(this.restore());
 
   readonly currentUser = this.user.asReadonly();
-  readonly isLoggedIn = computed(() => this.user() !== null);
+  readonly isLoggedIn = computed(() => this.user() !== null && !!this.token);
   readonly isResidentOnly = computed(() => this.user()?.role === 'RESIDENT');
 
   get token(): string | null {
     return sessionStorage.getItem(TOKEN_KEY);
   }
 
-  /**
-   * Ưu tiên đăng nhập qua backend `/api/auth/login`.
-   * Nếu backend chưa chạy (lỗi mạng), tự động chuyển sang chế độ demo cục bộ để xem giao diện.
-   */
-  async loginAsync(username: string, password: string): Promise<StaffUser | null> {
-    if (!username.trim() || !password) return null;
+  async loginAsync(username: string, password: string): Promise<LoginResult> {
+    if (!username.trim() || !password) {
+      return { user: null, error: 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.' };
+    }
     try {
       const res = await firstValueFrom(
         this.http.post<LoginResponse>('/api/auth/login', { username: username.trim(), password }),
@@ -54,45 +61,17 @@ export class AuthService {
       sessionStorage.setItem(TOKEN_KEY, res.token);
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(user));
       this.user.set(user);
-      return user;
+      return { user };
     } catch (err: unknown) {
-      // Nếu backend trả 401/403 thật sự thì báo lỗi sai mật khẩu
-      const status = (err as { status?: number })?.status;
-      if (status === 401 || status === 403) return null;
-      // Backend offline → fallback demo mode
-      return this.loginDemo(username, password);
+      const httpErr = err as { status?: number; error?: { message?: string } };
+      if (httpErr?.status === 0 || httpErr?.status === 504 || httpErr?.status === 502) {
+        return { user: null, error: 'Không thể kết nối máy chủ Backend (http://localhost:8080). Vui lòng khởi chạy Backend.' };
+      }
+      return {
+        user: null,
+        error: httpErr?.error?.message || 'Tên đăng nhập hoặc mật khẩu không đúng.',
+      };
     }
-  }
-
-  loginDemo(username: string, password: string): StaffUser | null {
-    if (!username.trim() || !password) return null;
-    const u = username.trim().toLowerCase();
-    const role: Role = u.includes('cudan') || u.includes('resident') || /^[ab]-?\d/i.test(u)
-      ? 'RESIDENT'
-      : u.includes('ketoan')
-        ? 'ACCOUNTANT'
-        : u.includes('kythuat')
-          ? 'TECHNICIAN'
-          : u.includes('baove')
-            ? 'SECURITY'
-            : u.includes('bqt')
-              ? 'BOARD'
-              : 'MANAGER';
-    const user: StaffUser =
-      role === 'RESIDENT'
-        ? {
-            username: u,
-            fullName: 'Nguyễn Văn Minh',
-            role: 'RESIDENT',
-            apartment: 'A-05.03',
-            householdHead: true,
-            phone: '0903 412 678',
-            email: 'minh.nguyen@gmail.com',
-          }
-        : { username: u, fullName: 'Lê Thị Thu Hà', role };
-    this.user.set(user);
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-    return user;
   }
 
   logout() {
@@ -111,6 +90,7 @@ export class AuthService {
   }
 
   private restore(): StaffUser | null {
+    if (!sessionStorage.getItem(TOKEN_KEY)) return null;
     try {
       return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
     } catch {

@@ -6,7 +6,7 @@ import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Amenity, BOOKING_STATUS } from '../../../core/api/models';
 import { PageHeader } from '../../../shared/components/page-header';
@@ -118,7 +118,7 @@ const SLOTS = ['08:00-10:00', '10:00-12:00', '14:00-16:00', '16:00-18:00', '18:0
   `,
 })
 export class ResidentBookings {
-  private readonly store = inject(DemoStore);
+  private readonly store = inject(AppStore);
   private readonly auth = inject(AuthService);
   private readonly msg = inject(NzMessageService);
 

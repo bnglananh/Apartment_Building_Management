@@ -10,7 +10,7 @@ import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTableModule } from 'ng-zorro-antd/table';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { RELATION_LABEL, Relation, ResidentRecord } from '../../../core/api/models';
 import { Icon } from '../../../shared/components/icon';
 import { PageHeader } from '../../../shared/components/page-header';
@@ -216,7 +216,7 @@ import { DatePipeKv } from '../../../shared/pipes/format.pipes';
   `,
 })
 export class Residents {
-  private readonly store = inject(DemoStore);
+  private readonly store = inject(AppStore);
   private readonly msg = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
 

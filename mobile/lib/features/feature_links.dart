@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../core/demo_store.dart';
+import '../core/app_store.dart';
 import '../core/models.dart';
 import '../core/theme/app_icons.dart';
 import 'bookings/amenities_screen.dart';
@@ -34,7 +34,7 @@ enum Feature {
 
 void openFeature(BuildContext context, Feature f) {
   if (f == Feature.messageBoard) {
-    openChatRoom(context, DemoStore.rooms.firstWhere((r) => r.type == ChatRoomType.support));
+    openChatRoom(context, AppStore.rooms.firstWhere((r) => r.type == ChatRoomType.support));
     return;
   }
   final Widget page = switch (f) {

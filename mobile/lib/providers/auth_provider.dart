@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 import '../core/api_client.dart';
+import '../core/app_store.dart';
+import '../core/models.dart';
 import '../core/stomp_client.dart';
 
 class AuthUser {
@@ -19,8 +21,11 @@ class AuthUser {
   final bool householdHead;
 }
 
-/// Quản lý trạng thái đăng nhập: gọi `/api/auth/login` và tự fallback demo nếu backend chưa chạy.
+/// Quản lý trạng thái đăng nhập trực tiếp với Backend `/api/auth/login` (không còn chế độ demo).
 class AuthProvider extends ChangeNotifier {
+  AuthProvider._();
+  static final instance = AuthProvider._();
+
   AuthUser? _user;
   bool _loading = false;
   String? _error;
@@ -40,49 +45,55 @@ class AuthProvider extends ChangeNotifier {
         'password': password,
       }) as Map<String, dynamic>;
       final token = data['token'] as String?;
-      if (token != null) {
-        ApiClient.instance.token = token;
-        await KvStompClient.instance.connect(token);
-      }
-      _user = AuthUser(
-        username: data['username'] as String? ?? username,
-        fullName: data['fullName'] as String? ?? 'Nguyễn Văn Minh',
-        roles: (data['roles'] as List?)?.map((e) => e.toString()).toList() ?? const ['RESIDENT'],
-        apartmentCode: data['apartmentCode'] as String?,
-        householdHead: data['householdHead'] as bool? ?? false,
-      );
-      _loading = false;
-      notifyListeners();
-      return true;
-    } on ApiError catch (e) {
-      if (e.statusCode == 401 || e.statusCode == 403) {
-        _error = e.message;
+      if (token == null || token.isEmpty) {
+        _error = 'Phản hồi đăng nhập không hợp lệ.';
         _loading = false;
         notifyListeners();
         return false;
       }
-      return _loginDemo(username);
-    } catch (_) {
-      return _loginDemo(username);
-    }
-  }
+      ApiClient.instance.token = token;
+      await KvStompClient.instance.connect(token);
 
-  bool _loginDemo(String username) {
-    _user = AuthUser(
-      username: username.trim(),
-      fullName: 'Nguyễn Văn Minh',
-      roles: const ['RESIDENT'],
-      apartmentCode: 'A-05.03',
-      householdHead: true,
-    );
-    _loading = false;
-    notifyListeners();
-    return true;
+      final fullName = data['fullName'] as String? ?? username;
+      final aptCode = data['apartmentCode'] as String? ?? '';
+      final parts = fullName.trim().split(RegExp(r'\s+'));
+      AppStore.profile = ResidentProfile(
+        fullName: fullName,
+        salutation: parts.isNotEmpty ? parts.last : fullName,
+        apartmentCode: aptCode,
+        building: aptCode.isNotEmpty ? 'Block ${aptCode[0]}' : '',
+        phone: data['phone'] as String? ?? '',
+      );
+
+      _user = AuthUser(
+        username: data['username'] as String? ?? username,
+        fullName: fullName,
+        roles: (data['roles'] as List?)?.map((e) => e.toString()).toList() ?? const ['RESIDENT'],
+        apartmentCode: aptCode,
+        householdHead: data['householdHead'] as bool? ?? false,
+      );
+
+      await AppStore.loadAll();
+      _loading = false;
+      notifyListeners();
+      return true;
+    } on ApiError catch (e) {
+      _error = e.message;
+      _loading = false;
+      notifyListeners();
+      return false;
+    } catch (_) {
+      _error = 'Không thể kết nối máy chủ Backend. Vui lòng kiểm tra kết nối mạng hoặc địa chỉ API.';
+      _loading = false;
+      notifyListeners();
+      return false;
+    }
   }
 
   Future<void> logout() async {
     ApiClient.instance.token = null;
     await KvStompClient.instance.disconnect();
+    AppStore.clear();
     _user = null;
     notifyListeners();
   }

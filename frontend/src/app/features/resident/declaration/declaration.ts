@@ -6,7 +6,7 @@ import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Member, RELATION_LABEL, Relation } from '../../../core/api/models';
 import { Icon } from '../../../shared/components/icon';
@@ -79,7 +79,7 @@ import { StatusTag } from '../../../shared/components/status-tag';
   `,
 })
 export class ResidentDeclaration {
-  private readonly store = inject(DemoStore);
+  private readonly store = inject(AppStore);
   private readonly auth = inject(AuthService);
   private readonly msg = inject(NzMessageService);
 
@@ -110,6 +110,7 @@ export class ResidentDeclaration {
       this.msg.warning('Vui lòng nhập đầy đủ họ tên các nhân khẩu và SĐT liên hệ.');
       return;
     }
+    this.store.submitDeclaration(this.members(), this.contactPhone.trim(), this.note.trim());
     this.submitted.set(true);
     this.msg.success('Đã nộp bản kê khai nhân khẩu. Ban quản lý sẽ xem xét và phản hồi.');
   }

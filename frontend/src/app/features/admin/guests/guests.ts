@@ -8,7 +8,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTableModule } from 'ng-zorro-antd/table';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { GUEST_STATUS, GuestRecord, GuestStatus } from '../../../core/api/models';
 import { Icon } from '../../../shared/components/icon';
 import { PageHeader } from '../../../shared/components/page-header';
@@ -172,7 +172,7 @@ import { DatePipeKv, DateTimePipeKv } from '../../../shared/pipes/format.pipes';
   `,
 })
 export class Guests {
-  private readonly store = inject(DemoStore);
+  private readonly store = inject(AppStore);
   private readonly msg = inject(NzMessageService);
 
   protected readonly guestStatus = GUEST_STATUS;

@@ -64,6 +64,12 @@ public class AnnouncementService {
         return toDto(a);
     }
 
+    public AnnouncementDto togglePin(Long id) {
+        Announcement a = announcementRepo.findById(id).orElseThrow(() -> ApiException.notFound("Không tìm thấy thông báo"));
+        a.setPinned(!a.isPinned());
+        return toDto(announcementRepo.save(a));
+    }
+
     public void delete(Long id) {
         announcementRepo.deleteById(id);
     }

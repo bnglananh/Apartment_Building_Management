@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/demo_data.dart';
+import '../../core/app_store.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
@@ -13,7 +13,7 @@ class AccountScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const p = DemoData.profile;
+    final p = AppStore.profile;
     final initials = p.fullName.split(' ').last.characters.first;
 
     return SafeArea(

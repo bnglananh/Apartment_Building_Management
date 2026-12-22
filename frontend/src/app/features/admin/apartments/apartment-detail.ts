@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTabsModule } from 'ng-zorro-antd/tabs';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import {
   Apartment,
   INVOICE_STATUS,
@@ -27,7 +27,7 @@ import { KvDatePipe, VndPipe } from '../../../shared/pipes/format.pipes';
 export class ApartmentDetail {
   readonly apartment = input.required<Apartment>();
 
-  private readonly store = inject(DemoStore);
+  private readonly store = inject(AppStore);
   protected readonly RELATION = RELATION_LABEL;
   protected readonly INVOICE = INVOICE_STATUS;
   protected readonly REQUEST = REQUEST_STATUS;

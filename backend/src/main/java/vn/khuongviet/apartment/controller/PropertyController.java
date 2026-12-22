@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.khuongviet.apartment.dto.PropertyDtos.*;
+import vn.khuongviet.apartment.service.CurrentUserService;
 import vn.khuongviet.apartment.service.PropertyService;
 
 import java.util.List;
@@ -13,9 +14,11 @@ import java.util.Map;
 @RequestMapping("/api")
 public class PropertyController {
     private final PropertyService propertyService;
+    private final CurrentUserService currentUserService;
 
-    public PropertyController(PropertyService propertyService) {
+    public PropertyController(PropertyService propertyService, CurrentUserService currentUserService) {
         this.propertyService = propertyService;
+        this.currentUserService = currentUserService;
     }
 
     // ── Buildings ──
@@ -53,6 +56,13 @@ public class PropertyController {
     @PreAuthorize("hasAnyRole('ADMIN','BOARD')")
     public List<ResidentDto> listResidents(@RequestParam(required = false) Long apartmentId) {
         return propertyService.listResidents(apartmentId);
+    }
+
+    @GetMapping("/residents/my")
+    public List<ResidentDto> myResidents() {
+        var user = currentUserService.requireUser();
+        if (user.getApartment() == null) return List.of();
+        return propertyService.listResidents(user.getApartment().getId());
     }
 
     @PostMapping("/residents")

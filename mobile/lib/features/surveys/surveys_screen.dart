@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/demo_store.dart';
+import '../../core/app_store.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_icons.dart';
@@ -20,12 +20,12 @@ class SurveysScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text('Khảo sát', style: AppText.h2)),
       body: ValueListenableBuilder(
-        valueListenable: DemoStore.surveyResponses,
+        valueListenable: AppStore.surveyResponses,
         builder: (context, answered, _) {
           final now = DateTime.now();
-          final open = DemoStore.surveys.where((s) => s.isOpenAt(now)).toList()
+          final open = AppStore.surveys.where((s) => s.isOpenAt(now)).toList()
             ..sort((a, b) => a.deadline.compareTo(b.deadline));
-          final closed = DemoStore.surveys.where((s) => !s.isOpenAt(now)).toList();
+          final closed = AppStore.surveys.where((s) => !s.isOpenAt(now)).toList();
           final pending = open.where((s) => !answered.containsKey(s.id)).length;
 
           var i = 0;

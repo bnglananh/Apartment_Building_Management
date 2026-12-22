@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/demo_store.dart';
+import '../../core/app_store.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_icons.dart';
@@ -25,7 +25,7 @@ class RequestsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text('Phản ánh', style: AppText.h2)),
       body: ValueListenableBuilder(
-        valueListenable: DemoStore.requests,
+        valueListenable: AppStore.requests,
         builder: (context, list, _) {
           if (list.isEmpty) {
             return EmptyView(

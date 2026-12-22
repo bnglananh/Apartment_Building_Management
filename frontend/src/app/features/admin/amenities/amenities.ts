@@ -10,7 +10,7 @@ import { NzSwitchModule } from 'ng-zorro-antd/switch';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTabsModule } from 'ng-zorro-antd/tabs';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { Amenity, BOOKING_STATUS } from '../../../core/api/models';
 import { Icon } from '../../../shared/components/icon';
 import { PageHeader } from '../../../shared/components/page-header';
@@ -203,7 +203,7 @@ import { VndPipe } from '../../../shared/pipes/format.pipes';
   `,
 })
 export class Amenities {
-  protected readonly store = inject(DemoStore);
+  protected readonly store = inject(AppStore);
   private readonly msg = inject(NzMessageService);
 
   protected readonly bookingStatus = BOOKING_STATUS;

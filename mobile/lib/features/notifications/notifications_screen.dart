@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/demo_data.dart';
-import '../../core/demo_store.dart';
+import '../../core/app_store.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_icons.dart';
@@ -39,12 +38,12 @@ class NotificationsScreen extends StatelessWidget {
           title: Text('Thông báo', style: AppText.h2),
           actions: [
             ValueListenableBuilder(
-              valueListenable: DemoStore.notifications,
+              valueListenable: AppStore.notifications,
               builder: (context, list, _) {
                 final unread = list.any((n) => !n.read);
                 return IconButton(
                   tooltip: 'Đánh dấu tất cả đã đọc',
-                  onPressed: unread ? DemoStore.markAllRead : null,
+                  onPressed: unread ? AppStore.markAllRead : null,
                   icon: Icon(AppIcons.readAll, color: unread ? AppColors.walnut : AppColors.sand),
                 );
               },
@@ -55,7 +54,7 @@ class NotificationsScreen extends StatelessWidget {
             tabs: [
               Tab(
                 child: ValueListenableBuilder(
-                  valueListenable: DemoStore.notifications,
+                  valueListenable: AppStore.notifications,
                   builder: (context, list, _) {
                     final unread = list.where((n) => !n.read).length;
                     return Row(
@@ -104,7 +103,7 @@ IconData _kindIcon(NotificationKind k) => switch (k) {
 };
 
 Widget _target(UserNotification n) => switch (n.kind) {
-  NotificationKind.invoice => InvoiceDetailScreen(invoice: DemoData.invoices.first),
+  NotificationKind.invoice => InvoiceDetailScreen(invoice: AppStore.invoices.first),
   NotificationKind.request => RequestDetailScreen(code: n.ref ?? 'PA-0142'),
   NotificationKind.guest => const GuestsScreen(),
   NotificationKind.vehicle => const VehiclesScreen(),
@@ -120,7 +119,7 @@ class _PersonalTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-      valueListenable: DemoStore.notifications,
+      valueListenable: AppStore.notifications,
       builder: (context, list, _) {
         if (list.isEmpty) {
           return const EmptyView(icon: AppIcons.bell, message: 'Chưa có thông báo nào cho căn hộ.');
@@ -136,7 +135,7 @@ class _PersonalTab extends StatelessWidget {
           child: _NotificationTile(
             item: n,
             onTap: () {
-              DemoStore.markRead(n.id); // TODO: PATCH /api/notifications/{id}/read
+              AppStore.markRead(n.id); // TODO: PATCH /api/notifications/{id}/read
               Navigator.of(context).push(MaterialPageRoute(builder: (_) => _target(n)));
             },
           ),
@@ -252,7 +251,7 @@ class _BoardTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final list = DemoData.announcements;
+    final list = AppStore.announcements;
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(AppSpace.s4, AppSpace.s4, AppSpace.s4, AppSpace.s6),
       itemCount: list.length,

@@ -92,6 +92,26 @@ public class DeclarationService {
                 .map(this::toSubmissionDto).toList();
     }
 
+    @Transactional(readOnly = true)
+    public DeclarationSubmissionDto mySubmission(Long campaignId, User user) {
+        if (user.getApartment() == null) return null;
+        return submissionRepo.findByCampaignIdAndApartmentId(campaignId, user.getApartment().getId())
+                .map(this::toSubmissionDto)
+                .orElse(null);
+    }
+
+    public void remindApartment(Long campaignId, Long apartmentId) {
+        DeclarationCampaign c = campaignRepo.findById(campaignId)
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy đợt kê khai"));
+        notificationService.notifyApartment(
+                apartmentId,
+                "Nhắc kê khai nhân khẩu: " + c.getTitle(),
+                "Ban quản lý kính đề nghị chủ hộ hoàn tất kê khai nhân khẩu trước ngày " + c.getEndDate(),
+                "DECLARATION",
+                c.getId()
+        );
+    }
+
     public DeclarationSubmissionDto review(Long submissionId, ReviewDeclarationRequest req, User admin) {
         DeclarationSubmission sub = submissionRepo.findById(submissionId)
                 .orElseThrow(() -> ApiException.notFound("Không tìm thấy bản kê khai"));

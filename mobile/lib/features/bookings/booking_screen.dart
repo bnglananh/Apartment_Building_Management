@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/demo_store.dart';
+import '../../core/app_store.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_icons.dart';
@@ -73,7 +73,7 @@ class _BookingScreenState extends State<BookingScreen> {
       builder: (context) => _ConfirmSheet(booking: booking),
     );
     if (ok != true || !mounted) return;
-    DemoStore.addBooking(booking); // TODO: POST /api/amenity-bookings (server chặn trùng giờ)
+    AppStore.addBooking(booking); // TODO: POST /api/amenity-bookings (server chặn trùng giờ)
     final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
     messenger.showSnackBar(
@@ -85,7 +85,7 @@ class _BookingScreenState extends State<BookingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final taken = DemoStore.takenHours(a, _day);
+    final taken = AppStore.takenHours(a, _day);
     final hours = [for (var h = a.openHour; h < a.closeHour; h++) h];
     final selected = _start != null;
 

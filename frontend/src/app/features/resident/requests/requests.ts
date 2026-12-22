@@ -8,7 +8,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzRateModule } from 'ng-zorro-antd/rate';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { AuthService } from '../../../core/auth/auth.service';
 import { MaintenanceRequest, REQUEST_CATEGORIES, REQUEST_STATUS, RequestCategory } from '../../../core/api/models';
 import { Icon } from '../../../shared/components/icon';
@@ -122,7 +122,7 @@ import { DateTimePipeKv } from '../../../shared/pipes/format.pipes';
   `,
 })
 export class ResidentRequests {
-  private readonly store = inject(DemoStore);
+  private readonly store = inject(AppStore);
   private readonly auth = inject(AuthService);
   private readonly msg = inject(NzMessageService);
 

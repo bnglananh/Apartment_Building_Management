@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { AuthService } from '../../../core/auth/auth.service';
 import { INVOICE_STATUS } from '../../../core/api/models';
 import { Icon, IconName } from '../../../shared/components/icon';
@@ -167,7 +167,7 @@ import { DatePipeKv, PeriodPipe, VndPipe } from '../../../shared/pipes/format.pi
   `,
 })
 export class ResidentHome {
-  private readonly store = inject(DemoStore);
+  private readonly store = inject(AppStore);
   private readonly auth = inject(AuthService);
 
   protected readonly user = this.auth.currentUser;

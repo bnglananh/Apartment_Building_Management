@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
+import '../../providers/auth_provider.dart';
 import '../../widgets/labeled_field.dart';
 import '../../widgets/page_title.dart';
 import '../home/home_screen.dart';
@@ -32,9 +33,15 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
-    // TODO: gọi AuthService khi có backend. Tạm thời chuyển thẳng vào app.
-    await Future.delayed(const Duration(milliseconds: 600));
+    final ok = await AuthProvider.instance.login(_username.text, _password.text);
     if (!mounted) return;
+    setState(() => _loading = false);
+    if (!ok) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(AuthProvider.instance.error ?? 'Đăng nhập thất bại')));
+      return;
+    }
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const HomeScreen()));
   }
 

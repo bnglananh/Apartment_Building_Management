@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/demo_store.dart';
+import '../../core/app_store.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_icons.dart';
@@ -27,7 +27,7 @@ IconData vehicleIcon(VehicleType t) => switch (t) {
 Future<void> _register(BuildContext context, {Vehicle? from}) async {
   final ok = await showFormSheet<bool>(context, builder: (_) => _RegisterVehicleSheet(from: from));
   if (ok != true || !context.mounted) return;
-  if (from != null) DemoStore.removeVehicle(from);
+  if (from != null) AppStore.removeVehicle(from);
   ScaffoldMessenger.of(context).showSnackBar(
     const SnackBar(content: Text('Đã gửi đăng ký. Ban quản lý sẽ duyệt trong 1–2 ngày làm việc.')),
   );
@@ -41,7 +41,7 @@ class VehiclesScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text('Xe', style: AppText.h2)),
       body: ValueListenableBuilder(
-        valueListenable: DemoStore.vehicles,
+        valueListenable: AppStore.vehicles,
         builder: (context, list, _) {
           if (list.isEmpty) {
             return EmptyView(
@@ -149,7 +149,7 @@ class _VehicleCard extends StatelessWidget {
         ],
       ),
     );
-    if (ok == true) DemoStore.removeVehicle(vehicle); // TODO: DELETE /api/vehicles/{id}
+    if (ok == true) AppStore.removeVehicle(vehicle); // TODO: DELETE /api/vehicles/{id}
   }
 
   @override
@@ -283,7 +283,7 @@ class _RegisterVehicleSheetState extends State<_RegisterVehicleSheet> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    DemoStore.addVehicle(
+    AppStore.addVehicle(
       type: _type,
       plate: _type.needsPlate ? _plate.text.trim().toUpperCase() : null,
       brand: _brand.text.trim(),

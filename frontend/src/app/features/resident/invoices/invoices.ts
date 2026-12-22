@@ -4,7 +4,7 @@ import { NzDrawerModule } from 'ng-zorro-antd/drawer';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { AuthService } from '../../../core/auth/auth.service';
 import { INVOICE_STATUS, Invoice } from '../../../core/api/models';
 import { PageHeader } from '../../../shared/components/page-header';
@@ -109,7 +109,7 @@ import { DatePipeKv, PeriodPipe, VndPipe } from '../../../shared/pipes/format.pi
   `,
 })
 export class ResidentInvoices {
-  private readonly store = inject(DemoStore);
+  private readonly store = inject(AppStore);
   private readonly auth = inject(AuthService);
   private readonly msg = inject(NzMessageService);
   private readonly modal = inject(NzModalService);

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/demo_store.dart';
+import '../../core/app_store.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_icons.dart';
@@ -33,7 +33,7 @@ class GuestsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text('Khách', style: AppText.h2)),
       body: ValueListenableBuilder(
-        valueListenable: DemoStore.guests,
+        valueListenable: AppStore.guests,
         builder: (context, list, _) {
           if (list.isEmpty) {
             return EmptyView(
@@ -118,7 +118,7 @@ class _GuestCard extends StatelessWidget {
         ],
       ),
     );
-    if (ok == true) DemoStore.cancelGuest(guest); // TODO: PATCH /api/guests/{id}/cancel
+    if (ok == true) AppStore.cancelGuest(guest); // TODO: PATCH /api/guests/{id}/cancel
   }
 
   @override
@@ -260,7 +260,7 @@ class _RegisterGuestSheetState extends State<_RegisterGuestSheet> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    DemoStore.addGuest(
+    AppStore.addGuest(
       name: _name.text.trim(),
       phone: _phone.text.trim(),
       visitDate: _date!,

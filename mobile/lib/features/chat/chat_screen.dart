@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/demo_store.dart';
+import '../../core/app_store.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_icons.dart';
@@ -18,7 +18,7 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   final _input = TextEditingController();
-  late final ValueNotifier<List<ChatMessage>> _messages = DemoStore.messages[widget.room.id]!;
+  late final ValueNotifier<List<ChatMessage>> _messages = AppStore.messages[widget.room.id]!;
 
   /// Chỉ tin đến sau khi mở phòng mới có hiệu ứng xuất hiện.
   late final int _initialCount = _messages.value.length;
@@ -32,7 +32,7 @@ class _ChatScreenState extends State<ChatScreen> {
   void _send() {
     final text = _input.text.trim();
     if (text.isEmpty) return;
-    DemoStore.send(widget.room.id, text); // TODO: STOMP publish /app/chat/{roomId}
+    AppStore.send(widget.room.id, text); // TODO: STOMP publish /app/chat/{roomId}
     _input.clear();
   }
 

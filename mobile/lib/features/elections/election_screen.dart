@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../core/demo_store.dart';
+import '../../core/app_store.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_icons.dart';
@@ -26,7 +26,7 @@ class _ElectionScreenState extends State<ElectionScreen> {
   Timer? _liveFeed;
   int _feedSeq = 0;
 
-  Election get e => DemoStore.election;
+  Election get e => AppStore.election;
 
   @override
   void initState() {
@@ -34,7 +34,7 @@ class _ElectionScreenState extends State<ElectionScreen> {
     // Giả lập phiếu của các căn khác đổ về realtime. TODO: SUBSCRIBE /topic/elections/{id}.
     _liveFeed = Timer.periodic(const Duration(seconds: 4), (_) {
       if (e.statusAt(DateTime.now()) == ElectionStatus.open) {
-        DemoStore.simulateIncomingBallot(_feedSeq++);
+        AppStore.simulateIncomingBallot(_feedSeq++);
       }
     });
   }
@@ -97,13 +97,13 @@ class _ElectionScreenState extends State<ElectionScreen> {
       ),
     );
     if (ok != true) return;
-    DemoStore.vote(Set.of(_selected)); // TODO: POST /api/elections/{id}/vote
+    AppStore.vote(Set.of(_selected)); // TODO: POST /api/elections/{id}/vote
   }
 
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-      valueListenable: DemoStore.myBallot,
+      valueListenable: AppStore.myBallot,
       builder: (context, ballot, _) {
         final status = e.statusAt(DateTime.now());
         final showResults = ballot != null || status == ElectionStatus.closed;
@@ -279,9 +279,9 @@ class _Turnout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-      valueListenable: DemoStore.totalBallots,
+      valueListenable: AppStore.totalBallots,
       builder: (context, total, _) {
-        final ratio = total / DemoStore.totalApartments;
+        final ratio = total / AppStore.totalApartments;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -289,7 +289,7 @@ class _Turnout extends StatelessWidget {
               children: [
                 Expanded(child: Text('Căn hộ đã bỏ phiếu', style: AppText.bodySecondary)),
                 Text(
-                  '$total/${DemoStore.totalApartments} · ${(ratio * 100).round()}%',
+                  '$total/${AppStore.totalApartments} · ${(ratio * 100).round()}%',
                   style: AppText.numeric(14, weight: FontWeight.w500),
                 ),
               ],
@@ -408,7 +408,7 @@ class _Results extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-      valueListenable: DemoStore.votes,
+      valueListenable: AppStore.votes,
       builder: (context, votes, _) {
         final sorted = [...election.candidates]
           ..sort((a, b) => (votes[b.id] ?? 0).compareTo(votes[a.id] ?? 0));

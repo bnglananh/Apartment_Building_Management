@@ -8,7 +8,7 @@ import { NzRadioModule } from 'ng-zorro-antd/radio';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTableModule } from 'ng-zorro-antd/table';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import {
   Apartment,
   DECLARATION_STATUS,
@@ -98,7 +98,7 @@ type ViewMode = 'table' | 'split';
   host: { class: 'kv-page' },
 })
 export class Declarations {
-  protected readonly store = inject(DemoStore);
+  protected readonly store = inject(AppStore);
   private readonly message = inject(NzMessageService);
 
   protected readonly STATUS = DECLARATION_STATUS;
@@ -273,6 +273,7 @@ export class Declarations {
   }
 
   protected remindApartment(aptCode: string) {
+    this.store.remindDeclaration(aptCode);
     this.remindedCodes.update((set) => new Set(set).add(aptCode));
     this.message.success(`Đã gửi thông báo nhắc kê khai nhân khẩu đến chủ hộ căn ${aptCode}.`);
   }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/demo_store.dart';
+import '../../core/app_store.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_icons.dart';
@@ -34,7 +34,7 @@ class AmenitiesScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(AppSpace.s4, AppSpace.s2, AppSpace.s4, AppSpace.s6),
         children: [
           ValueListenableBuilder(
-            valueListenable: DemoStore.bookings,
+            valueListenable: AppStore.bookings,
             builder: (context, bookings, _) {
               if (bookings.isEmpty) return const SizedBox.shrink();
               return Column(
@@ -53,12 +53,12 @@ class AmenitiesScreen extends StatelessWidget {
           ),
           const Overline('Tiện ích của tòa nhà'),
           const SizedBox(height: AppSpace.s3),
-          for (var i = 0; i < DemoStore.amenities.length; i++)
+          for (var i = 0; i < AppStore.amenities.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpace.s3),
               child: StaggerIn(
                 index: i,
-                child: _AmenityTile(amenity: DemoStore.amenities[i]),
+                child: _AmenityTile(amenity: AppStore.amenities[i]),
               ),
             ),
         ],
@@ -140,7 +140,7 @@ class _BookingCard extends StatelessWidget {
             ),
           ),
           TextButton(
-            onPressed: () => DemoStore.cancelBooking(b),
+            onPressed: () => AppStore.cancelBooking(b),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
             child: const Text('Hủy'),
           ),

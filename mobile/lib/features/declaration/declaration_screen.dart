@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/demo_data.dart';
-import '../../core/demo_store.dart';
+import '../../core/app_store.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_icons.dart';
@@ -25,13 +24,13 @@ class DeclarationScreen extends StatefulWidget {
 }
 
 class _DeclarationScreenState extends State<DeclarationScreen> {
-  final _members = [...DemoStore.household];
-  final _phone = TextEditingController(text: DemoData.profile.phone);
+  final _members = [...AppStore.household];
+  final _phone = TextEditingController(text: AppStore.profile.phone);
   final _note = TextEditingController();
   final _phoneKey = GlobalKey<FormFieldState<String>>();
   int _removed = 0;
 
-  DeclarationCampaign get _campaign => DemoStore.declarationCampaign;
+  DeclarationCampaign get _campaign => AppStore.declarationCampaign;
 
   @override
   void dispose() {
@@ -102,7 +101,7 @@ class _DeclarationScreenState extends State<DeclarationScreen> {
       ),
     );
     if (ok != true || !mounted) return;
-    DemoStore.submitDeclaration(
+    AppStore.submitDeclaration(
       List.of(_members),
       _phone.text.trim(),
       _note.text.trim().isEmpty ? null : _note.text.trim(),
@@ -115,7 +114,7 @@ class _DeclarationScreenState extends State<DeclarationScreen> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-      valueListenable: DemoStore.currentDeclaration,
+      valueListenable: AppStore.currentDeclaration,
       builder: (context, submitted, _) {
         final editable = submitted == null || submitted.status == DeclarationStatus.rejected;
         final open = _campaign.isOpenAt(DateTime.now());
@@ -371,7 +370,7 @@ class _History extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-      valueListenable: DemoStore.declarationHistory,
+      valueListenable: AppStore.declarationHistory,
       builder: (context, list, _) {
         if (list.isEmpty) return const SizedBox.shrink();
         return Column(

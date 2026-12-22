@@ -28,10 +28,10 @@ class BillingServiceTest {
 
     @Test
     void generateInvoicesIsIdempotent() {
-        GenerateInvoicesResult first = billingService.generateInvoices("2026-12");
+        GenerateInvoicesResult first = billingService.generateInvoices("2027-01");
         assertThat(first.created()).isGreaterThan(0);
 
-        GenerateInvoicesResult second = billingService.generateInvoices("2026-12");
+        GenerateInvoicesResult second = billingService.generateInvoices("2027-01");
         assertThat(second.created()).isEqualTo(0);
         assertThat(second.skipped()).isEqualTo(first.created());
     }

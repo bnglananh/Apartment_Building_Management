@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/demo_data.dart';
+import '../../core/app_store.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_icons.dart';
@@ -17,7 +17,7 @@ class InvoicesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final invoices = DemoData.invoices;
+    final invoices = AppStore.invoices;
     final outstanding = invoices
         .where((i) => i.status == InvoiceStatus.unpaid || i.status == InvoiceStatus.overdue)
         .fold<int>(0, (s, i) => s + i.total);

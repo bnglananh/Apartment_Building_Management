@@ -10,7 +10,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { ANNOUNCEMENT_SCOPE_LABEL, Announcement, AnnouncementScope } from '../../../core/api/models';
 import { Icon } from '../../../shared/components/icon';
 import { PageHeader } from '../../../shared/components/page-header';
@@ -213,7 +213,7 @@ import { DateTimePipeKv } from '../../../shared/pipes/format.pipes';
   `,
 })
 export class Announcements {
-  protected readonly store = inject(DemoStore);
+  protected readonly store = inject(AppStore);
   private readonly msg = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
 

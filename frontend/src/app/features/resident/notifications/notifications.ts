@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { PageHeader } from '../../../shared/components/page-header';
 import { DateTimePipeKv } from '../../../shared/pipes/format.pipes';
 
@@ -55,5 +55,5 @@ import { DateTimePipeKv } from '../../../shared/pipes/format.pipes';
   `,
 })
 export class ResidentNotifications {
-  protected readonly store = inject(DemoStore);
+  protected readonly store = inject(AppStore);
 }

@@ -9,7 +9,7 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import {
   MaintenanceRequest,
   PRIORITY,
@@ -66,7 +66,7 @@ const VIEW_KEY = 'kv.req.view';
   host: { class: 'kv-page' },
 })
 export class Requests {
-  protected readonly store = inject(DemoStore);
+  protected readonly store = inject(AppStore);
   private readonly message = inject(NzMessageService);
 
   protected readonly STATUS = REQUEST_STATUS;

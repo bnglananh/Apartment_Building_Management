@@ -8,7 +8,7 @@ import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 import { FormsModule } from '@angular/forms';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { MeterReading } from '../../../core/api/models';
 import { Icon } from '../../../shared/components/icon';
 import { PageHeader } from '../../../shared/components/page-header';
@@ -38,7 +38,7 @@ const LIMIT = { electricCur: 600, waterCur: 30 };
   host: { class: 'kv-page' },
 })
 export class MeterReadings {
-  private readonly store = inject(DemoStore);
+  private readonly store = inject(AppStore);
   private readonly message = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
   private readonly tableEl = viewChild.required<ElementRef<HTMLElement>>('grid');

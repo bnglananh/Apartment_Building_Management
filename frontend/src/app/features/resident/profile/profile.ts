@@ -5,6 +5,8 @@ import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
 
+import { firstValueFrom } from 'rxjs';
+import { ApiService } from '../../../core/api/api.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { PageHeader } from '../../../shared/components/page-header';
 
@@ -67,6 +69,7 @@ import { PageHeader } from '../../../shared/components/page-header';
   `,
 })
 export class ResidentProfile {
+  private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
   private readonly msg = inject(NzMessageService);
 
@@ -79,18 +82,28 @@ export class ResidentProfile {
   protected newPassword = '';
   protected confirmPassword = '';
 
-  protected saveProfile() {
-    this.msg.success('Đã cập nhật thông tin liên hệ.');
+  protected async saveProfile() {
+    try {
+      await firstValueFrom(this.api.put('/auth/profile', { fullName: this.fullName, phone: this.phone, email: this.email }));
+      this.msg.success('Đã cập nhật thông tin liên hệ.');
+    } catch {
+      this.msg.error('Không thể cập nhật hồ sơ. Vui lòng thử lại.');
+    }
   }
 
-  protected changePassword() {
+  protected async changePassword() {
     if (!this.oldPassword || !this.newPassword || this.newPassword !== this.confirmPassword) {
       this.msg.warning('Vui lòng kiểm tra lại mật khẩu mới và xác nhận.');
       return;
     }
-    this.oldPassword = '';
-    this.newPassword = '';
-    this.confirmPassword = '';
-    this.msg.success('Đổi mật khẩu thành công.');
+    try {
+      await firstValueFrom(this.api.post('/auth/change-password', { oldPassword: this.oldPassword, newPassword: this.newPassword }));
+      this.oldPassword = '';
+      this.newPassword = '';
+      this.confirmPassword = '';
+      this.msg.success('Đổi mật khẩu thành công.');
+    } catch (err: any) {
+      this.msg.error(err?.error?.message || 'Mật khẩu hiện tại không đúng.');
+    }
   }
 }

@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule } from 'ng-zorro-antd/table';
 
-import { DemoStore } from '../../../core/api/demo-store';
+import { AppStore } from '../../../core/api/app-store';
 import { PRIORITY, REQUEST_STATUS } from '../../../core/api/models';
 import { Fmt } from '../../../core/format';
 import { BarChart } from '../../../shared/components/bar-chart';
@@ -22,19 +22,18 @@ import { KvDatePipe, VndPipe } from '../../../shared/pipes/format.pipes';
   host: { class: 'kv-page' },
 })
 export class Dashboard {
-  private readonly store = inject(DemoStore);
+  private readonly store = inject(AppStore);
   protected readonly REQUEST_STATUS = REQUEST_STATUS;
   protected readonly PRIORITY = PRIORITY;
 
   protected readonly period = this.store.currentPeriod;
   protected readonly now = new Date();
 
-  private readonly revenue = this.store.revenue;
-  protected readonly chartLabels = this.revenue.map((r) => Fmt.shortPeriod(r.period));
-  protected readonly chartSeries = [
-    { name: 'Phát hành', values: this.revenue.map((r) => r.billed) },
-    { name: 'Đã thu', values: this.revenue.map((r) => r.collected) },
-  ];
+  protected readonly chartLabels = computed(() => this.store.revenue().map((r) => Fmt.shortPeriod(r.period)));
+  protected readonly chartSeries = computed(() => [
+    { name: 'Phát hành', values: this.store.revenue().map((r) => r.billed) },
+    { name: 'Đã thu', values: this.store.revenue().map((r) => r.collected) },
+  ]);
 
   private readonly currentInvoices = computed(() =>
     this.store.invoices().filter((i) => i.period.getTime() === this.period.getTime()),
@@ -46,7 +45,7 @@ export class Dashboard {
       .filter((i) => i.status === 'paid')
       .reduce((s, i) => s + i.total, 0),
   );
-  protected readonly collectRate = computed(() => (this.collected() / this.billed()) * 100);
+  protected readonly collectRate = computed(() => (this.billed() ? (this.collected() / this.billed()) * 100 : 0));
 
   protected readonly debt = computed(() => this.store.apartments().reduce((s, a) => s + a.debt, 0));
   protected readonly debtors = computed(() =>
@@ -68,7 +67,7 @@ export class Dashboard {
 
   protected readonly occupancy = computed(() => {
     const list = this.store.apartments();
-    return (list.filter((a) => a.status === 'occupied').length / list.length) * 100;
+    return list.length ? (list.filter((a) => a.status === 'occupied').length / list.length) * 100 : 0;
   });
 
   /** Phân bổ trạng thái hóa đơn kỳ này cho thanh xếp chồng. */
@@ -123,7 +122,7 @@ export class Dashboard {
     },
   ]);
 
-  protected readonly sparkRevenue = this.revenue.slice(0, 11).map((r) => r.collected);
+  protected readonly sparkRevenue = computed(() => this.store.revenue().slice(-11).map((r) => r.collected));
   protected readonly sparkDebt = [38, 41, 36, 44, 40, 37, 35, 39, 33, 31, 34].map((x) => x * 1e6);
   protected readonly sparkRequests = [14, 11, 16, 12, 9, 13, 10, 8, 12, 9, 9];
   protected readonly fmt = Fmt;

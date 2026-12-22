@@ -1,0 +1,36 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Backend (Spring Boot, profile dev - H2)",
+      "request": "launch",
+      "mainClass": "vn.khuongviet.apartment.KhuongVietApplication",
+      "projectName": "backend",
+      "cwd": "${workspaceFolder}/backend",
+      "env": { "SPRING_PROFILES_ACTIVE": "dev" }
+    },
+    {
+      "type": "java",
+      "name": "Backend (Spring Boot, MySQL)",
+      "request": "launch",
+      "mainClass": "vn.khuongviet.apartment.KhuongVietApplication",
+      "projectName": "backend",
+      "cwd": "${workspaceFolder}/backend"
+    },
+    {
+      "type": "chrome",
+      "name": "Frontend (Angular, localhost:4200)",
+      "request": "launch",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}/frontend"
+    },
+    {
+      "type": "dart",
+      "name": "Mobile (Flutter)",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/mobile",
+      "program": "lib/main.dart"
+    }
+  ]
+}

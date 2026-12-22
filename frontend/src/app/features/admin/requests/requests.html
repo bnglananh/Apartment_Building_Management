@@ -1,0 +1,239 @@
+<kv-page-header title="Phản ánh" [subtitle]="openCount() + ' phản ánh đang mở · ' + urgentCount() + ' việc gấp cần xử lý'">
+  <button nz-button><kv-icon name="download" [size]="16" class="btn-icon" />Xuất Excel</button>
+</kv-page-header>
+
+<section class="toolbar kv-card">
+  <nz-input-wrapper class="f-search">
+    <kv-icon nzInputPrefix name="search" [size]="16" />
+    <input nz-input placeholder="Mã, tiêu đề, căn hộ, người gửi" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+  </nz-input-wrapper>
+  <nz-select class="f-sel" nzPlaceHolder="Hạng mục" nzAllowClear [ngModel]="category()" (ngModelChange)="category.set($event)">
+    @for (c of CATEGORIES; track c) {
+      <nz-option [nzValue]="c" [nzLabel]="c" />
+    }
+  </nz-select>
+  <nz-select class="f-sel" nzPlaceHolder="Mức ưu tiên" nzAllowClear [ngModel]="priority()" (ngModelChange)="priority.set($event)">
+    @for (p of priorities; track p) {
+      <nz-option [nzValue]="p" [nzLabel]="PRIORITY[p].label" />
+    }
+  </nz-select>
+  <nz-select class="f-tech" nzPlaceHolder="Kỹ thuật viên" nzAllowClear [ngModel]="assignee()" (ngModelChange)="assignee.set($event)">
+    @for (t of store.technicians; track t) {
+      <nz-option [nzValue]="t" [nzLabel]="t" />
+    }
+  </nz-select>
+  @if (hasFilter()) {
+    <button nz-button nzType="link" class="reset" (click)="reset()">Xóa lọc</button>
+  }
+  <span class="spacer"></span>
+  <div class="views" role="group" aria-label="Chế độ xem">
+    <button type="button" [class.on]="view() === 'kanban'" (click)="setView('kanban')" nz-tooltip nzTooltipTitle="Kanban theo trạng thái">
+      <kv-icon name="kanban" [size]="18" />
+    </button>
+    <button type="button" [class.on]="view() === 'table'" (click)="setView('table')" nz-tooltip nzTooltipTitle="Bảng">
+      <kv-icon name="list" [size]="18" />
+    </button>
+  </div>
+</section>
+
+@if (view() === 'kanban') {
+  <section class="board" cdkDropListGroup>
+    @for (col of board(); track col.status) {
+      <div class="col" [attr.data-status]="col.status">
+        <header class="col__head">
+          <span class="col__dot"></span>
+          <span class="col__title">{{ STATUS[col.status].label }}</span>
+          <span class="col__n kv-num">{{ col.items.length }}</span>
+        </header>
+        <div
+          class="col__list"
+          cdkDropList
+          [cdkDropListData]="col.status"
+          (cdkDropListDropped)="drop($event)"
+          [attr.aria-label]="'Cột ' + STATUS[col.status].label"
+        >
+          @for (r of col.items; track r.code; let i = $index) {
+            <article
+              class="card kv-stagger"
+              [style.--i]="i"
+              cdkDrag
+              [cdkDragData]="r"
+              [attr.data-priority]="r.priority"
+              tabindex="0"
+              (click)="open(r)"
+              (keydown.enter)="open(r)"
+            >
+              <div class="card__ph" *cdkDragPlaceholder></div>
+              <div class="card__top">
+                <span class="kv-num card__code">{{ r.code }}</span>
+                @if (r.priority === 'high') {
+                  <span class="urgent">Gấp</span>
+                }
+                <span class="spacer"></span>
+                <kv-icon name="drag" [size]="14" class="grip" />
+              </div>
+              <h3 class="card__title">{{ r.title }}</h3>
+              <div class="card__meta">
+                <span class="chip">{{ r.category }}</span>
+                <span class="kv-num">{{ r.apartment }}</span>
+              </div>
+              <footer class="card__foot">
+                <span class="kv-caption">{{ age(r) }}</span>
+                @if (r.assignee) {
+                  <span class="avatar" [nz-tooltip]="r.assignee">{{ initials(r.assignee) }}</span>
+                } @else {
+                  <span class="avatar avatar--none" nz-tooltip nzTooltipTitle="Chưa giao kỹ thuật viên">?</span>
+                }
+              </footer>
+            </article>
+          } @empty {
+            <div class="col__empty kv-caption">Không có phản ánh</div>
+          }
+        </div>
+      </div>
+    }
+  </section>
+} @else {
+  <section class="kv-table-card">
+    <nz-table #t [nzData]="filtered()" [nzPageSize]="12" [nzNoResult]="noResult">
+      <thead>
+        <tr>
+          <th nzWidth="100px">Mã</th>
+          <th>Nội dung</th>
+          <th nzWidth="110px">Căn hộ</th>
+          <th nzWidth="120px">Ưu tiên</th>
+          <th nzWidth="170px">Trạng thái</th>
+          <th nzWidth="170px">Kỹ thuật viên</th>
+          <th nzWidth="130px">Gửi lúc</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of t.data; track r.code) {
+          <tr class="row" (click)="open(r)">
+            <td class="kv-num code">{{ r.code }}</td>
+            <td>
+              <div class="title">{{ r.title }}</div>
+              <div class="kv-caption">{{ r.category }} · {{ r.reporter }}</div>
+            </td>
+            <td class="kv-num"><strong>{{ r.apartment }}</strong></td>
+            <td>
+              <span class="prio" [attr.data-priority]="r.priority">{{ PRIORITY[r.priority].label }}</span>
+            </td>
+            <td><kv-status [meta]="STATUS[r.status]" /></td>
+            <td>
+              @if (r.assignee) {
+                <span class="who"><span class="avatar">{{ initials(r.assignee) }}</span>{{ r.assignee }}</span>
+              } @else {
+                <span class="kv-secondary">—</span>
+              }
+            </td>
+            <td class="kv-secondary">{{ age(r) }}</td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </section>
+}
+
+<nz-drawer [nzVisible]="!!selected()" [nzWidth]="560" [nzTitle]="drawerTitle" [nzFooter]="drawerFooter" (nzOnClose)="selectedCode.set(null)">
+  <ng-container *nzDrawerContent>
+    @if (selected(); as r) {
+      <div class="det">
+        <h2 class="kv-h2 det__title">{{ r.title }}</h2>
+        <p class="det__desc">{{ r.description }}</p>
+
+        <dl class="facts">
+          <div><dt>Căn hộ</dt><dd class="kv-num">{{ r.apartment }}</dd></div>
+          <div><dt>Người gửi</dt><dd>{{ r.reporter }}</dd></div>
+          <div><dt>Hạng mục</dt><dd>{{ r.category }}</dd></div>
+          <div>
+            <dt>Ưu tiên</dt>
+            <dd><span class="prio" [attr.data-priority]="r.priority">{{ PRIORITY[r.priority].label }}</span></dd>
+          </div>
+        </dl>
+
+        <h3 class="kv-overline sec">Kỹ thuật viên phụ trách</h3>
+        <nz-select
+          class="tech"
+          nzPlaceHolder="Chọn kỹ thuật viên"
+          [nzDisabled]="r.status === 'done' || r.status === 'cancelled'"
+          [ngModel]="pickTech()"
+          (ngModelChange)="reassign(r, $event)"
+        >
+          @for (t of store.technicians; track t) {
+            <nz-option [nzValue]="t" [nzLabel]="t" />
+          }
+        </nz-select>
+
+        @if (r.status !== 'done' && r.status !== 'cancelled') {
+          <h3 class="kv-overline sec">Ghi chú cập nhật</h3>
+          <textarea
+            nz-input
+            rows="2"
+            placeholder="Ghi chú gửi kèm khi chuyển trạng thái (cư dân sẽ thấy)"
+            [ngModel]="note()"
+            (ngModelChange)="note.set($event)"
+          ></textarea>
+        }
+
+        <h3 class="kv-overline sec">Tiến trình</h3>
+        <ol class="tl">
+          @for (e of r.history.slice().reverse(); track $index; let first = $first) {
+            <li class="tl__item" [class.tl__item--now]="first" [attr.data-status]="e.status">
+              <span class="tl__dot"></span>
+              <div>
+                <div class="tl__head">
+                  <strong>{{ STATUS[e.status].label }}</strong>
+                  <span class="kv-caption kv-num">{{ e.at | kvDate: 'dateTime' }}</span>
+                </div>
+                @if (e.note) {
+                  <p class="tl__note">{{ e.note }}</p>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+
+        @if (r.rating) {
+          <div class="rating">
+            <span class="kv-overline">Cư dân đánh giá</span>
+            <span class="stars" [attr.aria-label]="r.rating + ' trên 5 sao'">
+              @for (s of [1, 2, 3, 4, 5]; track s) {
+                <span [class.on]="s <= r.rating">★</span>
+              }
+            </span>
+          </div>
+        }
+      </div>
+    }
+  </ng-container>
+</nz-drawer>
+
+<ng-template #drawerTitle>
+  @if (selected(); as r) {
+    <div class="dtitle">
+      <span class="dtitle__code kv-num">{{ r.code }}</span>
+      <kv-status [meta]="STATUS[r.status]" />
+    </div>
+  }
+</ng-template>
+
+<ng-template #drawerFooter>
+  @if (selected(); as r) {
+    @if (NEXT[r.status]; as next) {
+      <div class="dfoot">
+        <button nz-button nzType="text" nzDanger (click)="cancel(r)">Hủy phản ánh</button>
+        <span class="spacer"></span>
+        <button nz-button nzType="primary" (click)="advance(r)">
+          <kv-icon name="arrowRight" [size]="16" class="btn-icon" />{{ next.label }}
+        </button>
+      </div>
+    }
+  }
+</ng-template>
+
+<ng-template #noResult>
+  <kv-empty icon="request" message="Không có phản ánh nào khớp bộ lọc.">
+    <button nz-button (click)="reset()">Xóa bộ lọc</button>
+  </kv-empty>
+</ng-template>

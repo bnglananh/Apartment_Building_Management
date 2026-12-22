@@ -1,0 +1,96 @@
+<dl class="facts">
+  @for (f of facts(); track f.label) {
+    <div>
+      <dt>{{ f.label }}</dt>
+      <dd class="kv-num" [class.debt]="f.debt">{{ f.value }}</dd>
+    </div>
+  }
+</dl>
+
+<nz-tabs class="tabs" nzSize="large">
+  <nz-tab [nzTitle]="'Nhân khẩu · ' + members().length">
+    @if (members().length) {
+      <ul class="list">
+        @for (m of members(); track m.id) {
+          <li>
+            <span class="avatar" [class.owner]="m.relation === 'owner'">{{ m.fullName.split(' ').slice(-1)[0][0] }}</span>
+            <div class="list__main">
+              <strong>{{ m.fullName }}</strong>
+              <span class="kv-caption kv-num">
+                {{ RELATION[m.relation] }} · {{ m.birthDate | kvDate }} · {{ year - m.birthDate.getFullYear() }} tuổi
+              </span>
+            </div>
+            <span class="kv-caption kv-num">{{ m.idNumber ? 'CCCD ' + m.idNumber : 'Dưới 14 tuổi' }}</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <kv-empty icon="residents" message="Căn hộ chưa có nhân khẩu đăng ký." />
+    }
+  </nz-tab>
+
+  <nz-tab [nzTitle]="'Hóa đơn · ' + invoices().length">
+    @if (invoices().length) {
+      <ul class="list">
+        @for (inv of invoices(); track inv.code) {
+          <li>
+            <kv-icon name="receipt" [size]="18" class="li-icon" />
+            <div class="list__main">
+              <strong>{{ inv.period | kvDate: 'period' }}</strong>
+              <span class="kv-caption kv-num">{{ inv.code }} · hạn {{ inv.dueDate | kvDate }}</span>
+            </div>
+            <div class="list__end">
+              <strong class="kv-num">{{ inv.total | vnd }}</strong>
+              <kv-status [meta]="INVOICE[inv.status]" />
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <kv-empty icon="invoices" message="Chưa có hóa đơn nào cho căn hộ này." />
+    }
+  </nz-tab>
+
+  <nz-tab [nzTitle]="'Xe · ' + vehicles().length">
+    @if (vehicles().length) {
+      <ul class="list">
+        @for (v of vehicles(); track v.id) {
+          <li>
+            <kv-icon name="vehicle" [size]="18" class="li-icon" />
+            <div class="list__main">
+              <strong class="kv-num">{{ v.plate ?? 'Không biển số' }}</strong>
+              <span class="kv-caption">{{ VTYPE[v.type] }} · {{ v.brand }} · {{ v.color }}</span>
+            </div>
+            <div class="list__end">
+              @if (v.cardNumber) {
+                <span class="kv-caption kv-num">Thẻ {{ v.cardNumber }}</span>
+              }
+              <kv-status [meta]="VEHICLE[v.status]" />
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <kv-empty icon="vehicle" message="Căn hộ chưa đăng ký xe." />
+    }
+  </nz-tab>
+
+  <nz-tab [nzTitle]="'Phản ánh · ' + requests().length">
+    @if (requests().length) {
+      <ul class="list">
+        @for (r of requests(); track r.code) {
+          <li>
+            <kv-icon name="request" [size]="18" class="li-icon" />
+            <div class="list__main">
+              <strong>{{ r.title }}</strong>
+              <span class="kv-caption kv-num">{{ r.code }} · {{ r.category }} · {{ r.createdAt | kvDate }}</span>
+            </div>
+            <kv-status [meta]="REQUEST[r.status]" />
+          </li>
+        }
+      </ul>
+    } @else {
+      <kv-empty icon="request" message="Căn hộ chưa gửi phản ánh nào." />
+    }
+  </nz-tab>
+</nz-tabs>

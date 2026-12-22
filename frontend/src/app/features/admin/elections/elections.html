@@ -1,0 +1,165 @@
+<kv-page-header [title]="e.title" [subtitle]="'Bầu ' + e.seats + ' thành viên · bỏ phiếu trên ứng dụng cư dân, mỗi căn hộ 1 phiếu'">
+  @if (!ended()) {
+    <button nz-button (click)="toggleLive()">
+      <kv-icon [name]="live() ? 'clock' : 'arrowRight'" [size]="16" class="btn-icon" />{{ live() ? 'Tạm dừng nhận phiếu' : 'Tiếp tục nhận phiếu' }}
+    </button>
+    <button nz-button nzType="primary" (click)="endEarly()"><kv-icon name="approved" [size]="16" class="btn-icon" />Kết thúc & công bố</button>
+  } @else {
+    <button nz-button nzType="primary"><kv-icon name="download" [size]="16" class="btn-icon" />Xuất biên bản kiểm phiếu</button>
+  }
+</kv-page-header>
+
+<!-- Trạng thái -->
+<section class="status kv-card">
+  <div class="st st--state">
+    @if (ended()) {
+      <span class="pill pill--done"><kv-icon name="checkCircle" [size]="14" />Đã kết thúc</span>
+    } @else if (live()) {
+      <span class="pill pill--live"><i></i>Đang diễn ra · trực tiếp</span>
+    } @else {
+      <span class="pill pill--paused">Tạm dừng</span>
+    }
+    <span class="kv-caption kv-num">Bắt đầu {{ e.startAt | kvDate: 'dateTime' }}</span>
+  </div>
+
+  <div class="st">
+    <span class="kv-overline">Đã bỏ phiếu</span>
+    <div class="st__big kv-num">{{ store.ballots() | num }}<small>/{{ e.totalApartments }} căn</small></div>
+    <div class="turnout">
+      <span class="turnout__bar"><i [style.width.%]="turnout()"></i><b [style.left.%]="50" nz-tooltip nzTooltipTitle="Ngưỡng hợp lệ 50%"></b></span>
+      <span class="kv-caption kv-num">{{ turnout().toFixed(1) }}%</span>
+    </div>
+  </div>
+
+  <div class="st">
+    <span class="kv-overline">{{ ended() ? 'Đã kết thúc lúc' : 'Thời gian còn lại' }}</span>
+    @if (!ended()) {
+      @let r = remaining();
+      <div class="clock kv-num" aria-live="off">
+        <span><b>{{ r.d }}</b>ngày</span>
+        <span><b>{{ pad(r.h) }}</b>giờ</span>
+        <span><b>{{ pad(r.m) }}</b>phút</span>
+        <span><b>{{ pad(r.s) }}</b>giây</span>
+      </div>
+    } @else {
+      <div class="st__big kv-num">{{ now() | kvDate: 'time' }}</div>
+    }
+    <span class="kv-caption kv-num">Đóng cổng {{ e.endAt | kvDate: 'dateTime' }}</span>
+  </div>
+</section>
+
+<div class="grid">
+  <!-- Kết quả trực tiếp -->
+  <section class="kv-card results">
+    <header class="card-head">
+      <h2 class="kv-h2">Kết quả {{ ended() ? 'chính thức' : 'trực tiếp' }}</h2>
+      <span class="kv-caption">Tỷ lệ tính trên số phiếu đã bầu · mỗi phiếu chọn tối đa {{ e.seats }} ứng viên</span>
+    </header>
+
+    <ol class="rank">
+      @for (c of results(); track c.id) {
+        <li class="cand" [class.cand--elected]="c.elected" [class.cand--bump]="bumped().has(c.id)">
+          <span class="cand__no kv-num">{{ c.rank }}</span>
+          <span class="av">{{ initials(c.name) }}</span>
+          <div class="cand__body">
+            <div class="cand__top">
+              <span class="cand__name">{{ c.name }}</span>
+              <span class="kv-caption kv-num">{{ c.apartment }}</span>
+              @if (c.elected) {
+                <span class="seat">{{ ended() ? 'Trúng cử' : 'Dự kiến trúng cử' }}</span>
+              }
+              <span class="spacer"></span>
+              <span class="cand__votes kv-num"><b>{{ c.votes | num }}</b> phiếu · {{ c.pct.toFixed(1) }}%</span>
+            </div>
+            <div class="bar"><i [style.width.%]="c.width"></i></div>
+          </div>
+        </li>
+        @if (c.rank === e.seats && results().length > e.seats) {
+          <li class="cutoff" aria-hidden="true"><span>Ngưỡng {{ e.seats }} ghế</span></li>
+        }
+      }
+    </ol>
+  </section>
+
+  <div class="side">
+    <!-- Phiếu mới -->
+    <section class="kv-card feed">
+      <header class="card-head">
+        <h2 class="kv-h2">Phiếu mới</h2>
+        @if (live() && !ended()) {
+          <span class="dot-live" aria-hidden="true"></span>
+        }
+      </header>
+      <ul>
+        @for (f of feed(); track f.id) {
+          <li class="feed__item">
+            <kv-icon name="election" [size]="16" />
+            <span>Căn <strong class="kv-num">{{ f.apartment }}</strong> đã bỏ phiếu</span>
+            <span class="kv-caption kv-num">{{ f.at | kvDate: 'time' }}</span>
+          </li>
+        } @empty {
+          <li class="kv-caption feed__empty">{{ live() ? 'Đang chờ phiếu mới…' : 'Đang tạm dừng nhận phiếu.' }}</li>
+        }
+      </ul>
+      <p class="kv-caption feed__note"><kv-icon name="shield" [size]="14" />Phiếu bầu kín — BQL chỉ thấy căn đã bỏ phiếu, không thấy lựa chọn.</p>
+    </section>
+
+    <!-- Ứng viên -->
+    <section class="kv-card cands">
+      <header class="card-head">
+        <h2 class="kv-h2">Ứng viên <span class="kv-caption kv-num">({{ store.candidates().length }})</span></h2>
+        @if (!adding() && !ended()) {
+          <button nz-button nzSize="small" (click)="adding.set(true)"><kv-icon name="add" [size]="14" class="btn-icon" />Thêm</button>
+        }
+      </header>
+
+      @if (adding()) {
+        <form class="add" (submit)="$event.preventDefault(); addCandidate()">
+          <nz-select
+            nzShowSearch
+            nzPlaceHolder="Chọn căn hộ (gõ mã căn hoặc tên)"
+            [ngModel]="newApt()"
+            (ngModelChange)="pickResident($event)"
+            [ngModelOptions]="{ standalone: true }"
+          >
+            @for (a of residents(); track a.code) {
+              <nz-option [nzValue]="a.code" [nzLabel]="a.code + ' · ' + a.owner" />
+            }
+          </nz-select>
+          <input nz-input placeholder="Họ tên ứng viên" [value]="newName()" (input)="newName.set($any($event.target).value)" />
+          <textarea
+            nz-input
+            rows="2"
+            placeholder="Giới thiệu ngắn, chương trình hành động"
+            [value]="newBio()"
+            (input)="newBio.set($any($event.target).value)"
+          ></textarea>
+          <div class="add__actions">
+            <button nz-button type="button" nzType="text" (click)="adding.set(false)">Hủy</button>
+            <button nz-button nzType="primary" type="submit">Thêm ứng viên</button>
+          </div>
+        </form>
+      }
+
+      <ul class="cands__list">
+        @for (c of results(); track c.id) {
+          <li class="ci">
+            <span class="av av--sm">{{ initials(c.name) }}</span>
+            <div class="ci__body">
+              <div class="ci__top">
+                <strong>{{ c.name }}</strong>
+                <span class="kv-caption kv-num">{{ c.apartment }}</span>
+              </div>
+              <p class="ci__bio">{{ c.bio }}</p>
+            </div>
+            @if (!ended()) {
+              <button type="button" class="icon-btn" nz-tooltip nzTooltipTitle="Gỡ ứng viên" (click)="removeCandidate(c.id, c.name, c.votes)" aria-label="Gỡ ứng viên">
+                <kv-icon name="trash" [size]="16" />
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+</div>

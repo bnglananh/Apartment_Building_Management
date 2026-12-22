@@ -1,0 +1,158 @@
+<kv-page-header
+  title="Tổng quan"
+  [subtitle]="'Kỳ thu ' + (period | kvDate: 'period') + ' · cập nhật lúc ' + (now | kvDate: 'time')"
+>
+  <button nz-button><kv-icon name="download" [size]="16" class="btn-icon" />Xuất báo cáo</button>
+  <a nz-button nzType="primary" routerLink="/admin/invoices"><kv-icon name="invoices" [size]="16" class="btn-icon" />Phát hành hóa đơn</a>
+</kv-page-header>
+
+<section class="kpis">
+  <kv-kpi
+    class="kv-stagger"
+    style="--i: 0"
+    label="Đã thu kỳ này"
+    [value]="collected()"
+    format="compact"
+    [delta]="6.2"
+    deltaLabel="so với cùng ngày kỳ trước"
+    [spark]="sparkRevenue"
+  />
+  <kv-kpi
+    class="kv-stagger"
+    style="--i: 1"
+    label="Tỷ lệ thu"
+    [value]="collectRate()"
+    format="percent"
+    [hint]="'Phát hành ' + fmt.compact(billed()) + ' · hạn 15/' + (period.getMonth() + 1)"
+  />
+  <kv-kpi
+    class="kv-stagger"
+    style="--i: 2"
+    label="Công nợ quá hạn"
+    [value]="debt()"
+    format="compact"
+    [delta]="-8.6"
+    [lowerIsBetter]="true"
+    [spark]="sparkDebt"
+  />
+  <kv-kpi
+    class="kv-stagger"
+    style="--i: 3"
+    label="Phản ánh tồn"
+    [value]="openRequests().length"
+    [delta]="12.5"
+    deltaLabel="so với tuần trước"
+    [lowerIsBetter]="true"
+    [spark]="sparkRequests"
+  />
+</section>
+
+<section class="row row--chart">
+  <article class="kv-card kv-stagger chart-card" style="--i: 4">
+    <header class="card-head">
+      <div>
+        <h2 class="kv-h2">Doanh thu theo kỳ</h2>
+        <p class="kv-caption">12 kỳ gần nhất · phí quản lý, điện, nước, gửi xe</p>
+      </div>
+    </header>
+    <kv-bar-chart [labels]="chartLabels" [series]="chartSeries" ariaLabel="Doanh thu phát hành và đã thu 12 kỳ gần nhất" />
+  </article>
+
+  <div class="stack">
+    <article class="kv-card kv-stagger" style="--i: 5">
+      <h2 class="kv-h2">Tình trạng thu {{ period | kvDate: 'period' }}</h2>
+      <div class="split" role="img" aria-label="Phân bổ trạng thái hóa đơn">
+        @for (s of invoiceSplit(); track s.label) {
+          <span [attr.data-tone]="s.tone" [style.flex-grow]="s.pct"></span>
+        }
+      </div>
+      <ul class="legend">
+        @for (s of invoiceSplit(); track s.label) {
+          <li>
+            <i [attr.data-tone]="s.tone"></i>
+            <span>{{ s.label }}</span>
+            <strong class="kv-num">{{ s.n }}</strong>
+          </li>
+        }
+      </ul>
+      <div class="buildings">
+        @for (b of byBuilding(); track b.name) {
+          <div class="bld">
+            <div class="bld__head">
+              <span>{{ b.name }}</span>
+              <span class="kv-num kv-secondary">{{ b.paid }}/{{ b.total }} căn · {{ b.rate.toFixed(0) }}%</span>
+            </div>
+            <div class="track"><span [style.width.%]="b.rate"></span></div>
+          </div>
+        }
+      </div>
+    </article>
+
+    <article class="kv-card kv-stagger todo" style="--i: 6">
+      <h2 class="kv-h2">Việc cần xử lý</h2>
+      @for (t of todos(); track t.label) {
+        <a class="todo__item" [routerLink]="t.link">
+          <kv-icon [name]="t.icon" [size]="18" />
+          <span>{{ t.label }}</span>
+          <strong class="kv-num">{{ t.n }}</strong>
+          <kv-icon name="chevronRight" [size]="16" class="chev" />
+        </a>
+      }
+    </article>
+  </div>
+</section>
+
+<section class="row row--half">
+  <article class="kv-card flush kv-stagger" style="--i: 7">
+    <header class="card-head pad">
+      <div>
+        <h2 class="kv-h2">Công nợ cao nhất</h2>
+        <p class="kv-caption">{{ debtors().length }} căn đang nợ · tổng {{ debt() | vnd }}</p>
+      </div>
+      <a class="more" routerLink="/admin/invoices" [queryParams]="{ status: 'overdue' }">Xem tất cả</a>
+    </header>
+    <nz-table [nzData]="debtors()" [nzShowPagination]="false" [nzPageSize]="6" [nzFrontPagination]="true">
+      <thead>
+        <tr>
+          <th>Căn hộ</th>
+          <th>Chủ hộ</th>
+          <th nzAlign="right">Công nợ</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of debtors().slice(0, 6); track a.code) {
+          <tr>
+            <td><a class="code kv-num" routerLink="/admin/apartments" [queryParams]="{ q: a.code }">{{ a.code }}</a></td>
+            <td>
+              {{ a.owner }}
+              <div class="kv-caption">{{ a.phone }}</div>
+            </td>
+            <td nzAlign="right" class="kv-num money">{{ a.debt | vnd }}</td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </article>
+
+  <article class="kv-card flush kv-stagger" style="--i: 8">
+    <header class="card-head pad">
+      <div>
+        <h2 class="kv-h2">Phản ánh tồn</h2>
+        <p class="kv-caption">Ưu tiên gấp trước, cũ trước</p>
+      </div>
+      <a class="more" routerLink="/admin/requests">Mở bảng Kanban</a>
+    </header>
+    <ul class="reqs">
+      @for (r of openRequests().slice(0, 6); track r.code) {
+        <li>
+          <span class="prio" [attr.data-p]="r.priority" [title]="'Ưu tiên ' + PRIORITY[r.priority].label"></span>
+          <div class="reqs__main">
+            <span class="reqs__title">{{ r.title }}</span>
+            <span class="kv-caption kv-num">{{ r.code }} · {{ r.apartment }} · {{ r.createdAt | kvDate: 'relative' }}</span>
+          </div>
+          <kv-status [meta]="REQUEST_STATUS[r.status]" />
+        </li>
+      }
+    </ul>
+  </article>
+</section>

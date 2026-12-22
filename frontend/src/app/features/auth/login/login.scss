@@ -1,0 +1,160 @@
+@use 'mixins' as *;
+
+:host {
+  display: grid;
+  grid-template-columns: minmax(380px, 5fr) 7fr;
+  min-height: 100vh;
+}
+
+.brand {
+  background: var(--kv-espresso);
+  color: var(--kv-sidebar-text);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--kv-space-12);
+
+  &__inner {
+    margin-top: 22vh;
+  }
+
+  &__foot {
+    display: flex;
+    align-items: center;
+    gap: var(--kv-space-2);
+    @include kv-caption;
+    color: var(--kv-sidebar-text);
+    opacity: 0.8;
+  }
+}
+
+.logo {
+  font: 600 44px/1.1 var(--kv-font-display);
+  letter-spacing: 0.14em;
+  color: var(--kv-gold-light);
+}
+
+.logo-sub {
+  margin-top: var(--kv-space-2);
+  font: 600 13px/1 var(--kv-font-body);
+  letter-spacing: 0.32em;
+  color: var(--kv-sidebar-text);
+}
+
+.rule {
+  display: block;
+  width: 48px;
+  height: 2px;
+  background: var(--kv-gold);
+  margin: var(--kv-space-8) 0 var(--kv-space-6);
+}
+
+.slogan {
+  margin: 0;
+  max-width: 360px;
+  font: 400 italic 20px/30px var(--kv-font-display);
+  color: var(--kv-ivory);
+}
+
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--kv-space-12) var(--kv-space-8);
+}
+
+.form {
+  width: 100%;
+  max-width: 400px;
+
+  h1 {
+    @include kv-page-title;
+    font-size: 30px;
+    line-height: 38px;
+  }
+}
+
+.lead {
+  margin: var(--kv-space-4) 0 var(--kv-space-8);
+  color: var(--kv-text-secondary);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--kv-space-2);
+  padding: 10px var(--kv-space-3);
+  margin-bottom: var(--kv-space-4);
+  border-radius: var(--kv-radius-control);
+  background: var(--kv-error-bg);
+  color: var(--kv-error);
+  animation: kv-fade var(--kv-dur-base) var(--kv-ease);
+}
+
+kv-icon {
+  color: var(--kv-walnut);
+}
+
+.eye {
+  display: inline-flex;
+  border: 0;
+  background: none;
+  padding: 2px;
+  cursor: pointer;
+  border-radius: 4px;
+
+  &:focus-visible {
+    outline: 2px solid var(--kv-gold);
+  }
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: -4px 0 var(--kv-space-6);
+}
+
+.link {
+  color: var(--kv-gold-deep);
+  font-weight: 500;
+}
+
+.hint {
+  margin: var(--kv-space-6) 0 0;
+  @include kv-caption;
+  color: var(--kv-text-secondary);
+
+  code {
+    font: inherit;
+    color: var(--kv-walnut);
+    background: var(--kv-linen);
+    padding: 0 4px;
+    border-radius: 4px;
+  }
+}
+
+// Màn hẹp: xếp dọc, khối thương hiệu thu gọn ở trên
+@media (max-width: 900px) {
+  :host {
+    grid-template-columns: 1fr;
+  }
+  .brand {
+    padding: var(--kv-space-8);
+    &__inner {
+      margin-top: 0;
+    }
+    &__foot {
+      display: none;
+    }
+  }
+  .logo {
+    font-size: 32px;
+  }
+  .rule {
+    margin: var(--kv-space-4) 0;
+  }
+  .slogan {
+    font-size: 16px;
+  }
+}

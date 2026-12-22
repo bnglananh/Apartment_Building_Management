@@ -1,0 +1,237 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.btn-icon {
+  margin-right: 8px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--kv-space-3);
+  padding: var(--kv-space-4);
+  margin-bottom: var(--kv-space-4);
+}
+
+.f-floor {
+  width: 120px;
+}
+.f-status {
+  width: 168px;
+}
+.f-search {
+  width: 240px;
+
+  kv-icon {
+    color: var(--kv-text-secondary);
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  &__n {
+    font-size: 12px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--kv-error-bg);
+    color: var(--kv-error);
+    font-weight: 600;
+  }
+
+  &--on {
+    border-color: var(--kv-error) !important;
+    color: var(--kv-error) !important;
+  }
+}
+
+.reset {
+  color: var(--kv-gold-deep);
+  padding: 0 4px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.views {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--kv-radius-control);
+  background: var(--kv-linen);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 32px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--kv-text-secondary);
+    cursor: pointer;
+    transition:
+      background var(--kv-dur-fast) var(--kv-ease),
+      color var(--kv-dur-fast) var(--kv-ease);
+
+    &.on {
+      background: var(--kv-white);
+      color: var(--kv-espresso);
+      box-shadow: var(--kv-shadow-1);
+    }
+  }
+}
+
+.row {
+  cursor: pointer;
+}
+
+.code {
+  font-weight: 600;
+}
+
+.debt {
+  color: var(--kv-error);
+  font-weight: 600;
+}
+
+.act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--kv-radius-control);
+  background: none;
+  color: var(--kv-walnut);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--kv-white);
+    box-shadow: var(--kv-shadow-1);
+  }
+}
+
+// ───────── Sơ đồ tầng ─────────
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kv-space-6);
+  margin-bottom: var(--kv-space-4);
+  color: var(--kv-text-secondary);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kv-space-2);
+  }
+  .u {
+    width: 18px;
+    height: 14px;
+    min-height: 0;
+    cursor: default;
+  }
+}
+
+.blocks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: var(--kv-space-6);
+}
+
+.block h2 {
+  margin-bottom: var(--kv-space-4);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 28px repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.fl {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 6px;
+  @include kv-caption;
+  color: var(--kv-text-secondary);
+}
+
+// Ô căn: đang ở = trắng viền sand; trống = linen nét đứt; đang sửa = nền cảnh báo
+.u {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  border: 1px solid var(--kv-sand);
+  border-radius: 4px;
+  background: var(--kv-white);
+  font: 500 11px/1 var(--kv-font-body);
+  color: var(--kv-espresso);
+  cursor: pointer;
+  transition:
+    background var(--kv-dur-fast) var(--kv-ease),
+    border-color var(--kv-dur-fast) var(--kv-ease),
+    opacity var(--kv-dur-base) var(--kv-ease),
+    transform var(--kv-dur-fast) var(--kv-ease);
+
+  &--vacant {
+    background: var(--kv-linen);
+    border-style: dashed;
+    color: var(--kv-text-secondary);
+  }
+  &--renovating {
+    background: var(--kv-warning-bg);
+    border-color: #e9d3a9;
+    color: var(--kv-warning);
+  }
+
+  &:hover:not(.dim) {
+    border-color: var(--kv-gold);
+    transform: translateY(-1px);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--kv-gold);
+    outline-offset: 1px;
+  }
+  &.sel {
+    background: var(--kv-espresso);
+    border-color: var(--kv-espresso);
+    color: var(--kv-ivory);
+  }
+  &.dim {
+    opacity: 0.25;
+  }
+
+  .dot {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--kv-error);
+  }
+}
+
+.dtitle {
+  display: flex;
+  align-items: center;
+  gap: var(--kv-space-3);
+
+  &__code {
+    font: 600 22px/30px var(--kv-font-display);
+    font-variant-numeric: lining-nums;
+  }
+}

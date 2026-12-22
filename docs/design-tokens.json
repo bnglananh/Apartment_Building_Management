@@ -1,0 +1,81 @@
+{
+  "$description": "Design token dùng chung cho Khuông Việt Residence. Nguồn gốc: agents/skill_UI/ui-design-prompt.md. Web: frontend/src/styles/_tokens.scss + frontend/src/theme.less. Mobile: mobile/lib/core/theme/tokens.dart. Sửa token ở đây trước rồi cập nhật hai nơi kia cho khớp.",
+  "color": {
+    "espresso": "#3B2A20",
+    "espressoDeep": "#33241B",
+    "walnut": "#6B4F3A",
+    "gold": "#B8924A",
+    "goldDeep": "#7C5E26",
+    "goldLight": "#D4B06A",
+    "goldSurface": "#EAD29F",
+    "goldBorder": "#C9A65E",
+    "onGold": "#2A1C14",
+    "sand": "#E8DCC8",
+    "sandSoft": "#EFE6D8",
+    "ivory": "#FAF7F2",
+    "linen": "#F3ECE1",
+    "linenHover": "#FAF5EC",
+    "white": "#FFFFFF",
+    "sage": "#5F6F52",
+    "textSecondary": "#6C5C4E",
+    "sidebarText": "#E6DAC7",
+    "onDarkSubtle": "#B5A590",
+    "placeholder": "#A08F7C",
+    "goldTint": "rgba(184, 146, 74, 0.14)",
+    "ripple": "rgba(184, 146, 74, 0.12)"
+  },
+  "status": {
+    "success": { "fg": "#5F6F52", "bg": "#E9EDE3", "examples": ["Đã thanh toán", "Đã duyệt", "Hoàn thành"] },
+    "warning": { "fg": "#8A5A14", "bg": "#F6EAD3", "examples": ["Chờ duyệt", "Sắp đến hạn"] },
+    "error":   { "fg": "#9C3D30", "bg": "#F4E1DC", "examples": ["Quá hạn", "Từ chối"] },
+    "info":    { "fg": "#4E5D6A", "bg": "#E5E9EC", "examples": ["Mới", "Đang xử lý"] },
+    "neutral": { "fg": "#6C5C4E", "bg": "#EFE8DD", "examples": ["Đã hủy", "Nháp"] }
+  },
+  "chart": ["#B8924A", "#6B4F3A", "#5F6F52", "#C9B48A", "#8C7B6B"],
+  "font": {
+    "display": "Playfair Display",
+    "body": "Be Vietnam Pro",
+    "numericFeature": "tnum"
+  },
+  "type": {
+    "display":  { "font": "display", "web": [32, 40], "mobile": 28, "weight": 600 },
+    "h1":       { "font": "display", "web": [24, 32], "mobile": 22, "weight": 600 },
+    "h2":       { "font": "body",    "web": [18, 26], "mobile": 17, "weight": 600 },
+    "h3":       { "font": "body",    "web": [15, 22], "mobile": 15, "weight": 600 },
+    "body":     { "font": "body",    "web": [14, 22], "mobile": 15, "weight": 400 },
+    "caption":  { "font": "body",    "web": [12, 18], "mobile": 12, "weight": 500, "letterSpacing": "0.02em" },
+    "overline": { "font": "body",    "web": [11, 16], "mobile": 11, "weight": 600, "letterSpacing": "0.08em", "uppercase": true, "color": "walnut" }
+  },
+  "space": { "1": 4, "2": 8, "3": 12, "4": 16, "6": 24, "8": 32, "12": 48 },
+  "radius": { "control": 6, "card": 10, "sheet": 14 },
+  "border": { "width": 1, "color": "sand" },
+  "shadow": {
+    "1": "0 1px 2px rgba(59,42,32,0.06), 0 1px 1px rgba(59,42,32,0.04)",
+    "2": "0 8px 24px rgba(59,42,32,0.10)"
+  },
+  "motion": {
+    "fast": { "ms": 150, "easing": "cubic-bezier(0.2, 0, 0, 1)" },
+    "base": { "ms": 220, "easing": "cubic-bezier(0.2, 0, 0, 1)" },
+    "slow": { "ms": 320, "easing": "cubic-bezier(0.2, 0, 0, 1)" },
+    "exit": { "ms": 160, "easing": "cubic-bezier(0.4, 0, 1, 1)" },
+    "staggerMs": 40,
+    "staggerMax": 8,
+    "pageOffsetPx": 8
+  },
+  "layout": {
+    "siderWidth": 248,
+    "siderCollapsed": 72,
+    "headerHeight": 64,
+    "contentMaxWidth": 1440,
+    "contentPadding": 32,
+    "tableRowHeight": 56,
+    "controlHeight": 38,
+    "touchTarget": 44
+  },
+  "format": {
+    "currency": "1.250.000 ₫",
+    "date": "dd/MM/yyyy",
+    "time": "HH:mm",
+    "period": "Tháng MM/yyyy"
+  }
+}

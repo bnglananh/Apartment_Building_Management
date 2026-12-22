@@ -1,0 +1,213 @@
+<kv-page-header title="Hóa đơn" subtitle="Hóa đơn phí dịch vụ hằng tháng · hạn thanh toán ngày 15">
+  <button nz-button><kv-icon name="download" [size]="16" class="btn-icon" />Xuất Excel</button>
+  <button nz-button nzType="primary"><kv-icon name="invoices" [size]="16" class="btn-icon" />Phát hành hóa đơn</button>
+</kv-page-header>
+
+<section class="summary kv-card">
+  <div class="sum">
+    <span class="kv-overline">Phát hành</span>
+    <strong class="kv-num">{{ summary().billed | vnd }}</strong>
+    <span class="kv-caption">{{ counts().all - counts().cancelled | num }} hóa đơn</span>
+  </div>
+  <div class="sum">
+    <span class="kv-overline">Đã thu</span>
+    <strong class="kv-num sum--ok">{{ summary().collected | vnd }}</strong>
+    <div class="rate">
+      <span class="rate__bar"><i [style.width.%]="summary().rate"></i></span>
+      <span class="kv-caption kv-num">{{ summary().rate.toFixed(0) }}%</span>
+    </div>
+  </div>
+  <div class="sum">
+    <span class="kv-overline">Còn phải thu</span>
+    <strong class="kv-num">{{ summary().outstanding | vnd }}</strong>
+    <span class="kv-caption">{{ counts().unpaid + counts().overdue | num }} hóa đơn chưa thanh toán</span>
+  </div>
+  <div class="sum">
+    <span class="kv-overline">Quá hạn</span>
+    <strong class="kv-num" [class.sum--bad]="summary().overdue > 0">{{ summary().overdue | vnd }}</strong>
+    <span class="kv-caption">{{ counts().overdue | num }} hóa đơn</span>
+  </div>
+</section>
+
+<section class="kv-table-card">
+  <header class="bar">
+    <nav class="tabs" role="tablist" aria-label="Trạng thái hóa đơn">
+      @for (t of TABS; track t.key) {
+        <button type="button" role="tab" class="tab" [class.on]="tab() === t.key" [attr.aria-selected]="tab() === t.key" (click)="tab.set(t.key)">
+          {{ t.label }}
+          <span class="tab__n kv-num" [attr.data-key]="t.key">{{ counts()[t.key] | num }}</span>
+        </button>
+      }
+    </nav>
+
+    <div class="filters">
+      <nz-select class="f-period" [ngModel]="period()" (ngModelChange)="period.set($event)">
+        <nz-option nzValue="all" nzLabel="Tất cả các kỳ" />
+        @for (p of periods; track +p) {
+          <nz-option [nzValue]="+p" [nzLabel]="periodLabel(p)" />
+        }
+      </nz-select>
+      <nz-select class="f-building" [ngModel]="building()" (ngModelChange)="building.set($event)">
+        <nz-option nzValue="all" nzLabel="Cả 2 tòa" />
+        @for (b of store.buildings; track b.code) {
+          <nz-option [nzValue]="b.code" [nzLabel]="b.name" />
+        }
+      </nz-select>
+      <nz-input-wrapper class="f-search">
+        <kv-icon nzInputPrefix name="search" [size]="16" />
+        <input nz-input placeholder="Mã HĐ, căn hộ, chủ hộ" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+      </nz-input-wrapper>
+    </div>
+  </header>
+
+  @if (checked().size) {
+    <div class="bulk">
+      <span><strong class="kv-num">{{ checked().size }}</strong> hóa đơn đã chọn</span>
+      <button nz-button nzSize="small" (click)="remind([...checked()])"><kv-icon name="bell" [size]="14" class="btn-icon" />Gửi nhắc thanh toán</button>
+      <button nz-button nzSize="small" nzType="text" (click)="toggleAll(false)">Bỏ chọn</button>
+    </div>
+  }
+
+  <nz-table #t [nzData]="rows()" [nzPageSize]="12" [nzShowTotal]="total" [nzNoResult]="noResult">
+    <thead>
+      <tr>
+        <th
+          nzWidth="48px"
+          [nzChecked]="allChecked()"
+          [nzIndeterminate]="someChecked()"
+          [nzDisabled]="!payable().length"
+          (nzCheckedChange)="toggleAll($event)"
+          aria-label="Chọn tất cả hóa đơn chưa thanh toán"
+        ></th>
+        <th nzWidth="150px">Mã hóa đơn</th>
+        <th>Căn hộ</th>
+        <th>Kỳ</th>
+        <th nzAlign="right">Số tiền</th>
+        <th>Hạn thanh toán</th>
+        <th>Trạng thái</th>
+        <th nzWidth="96px"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (i of t.data; track i.code) {
+        @let payable = i.status === 'unpaid' || i.status === 'overdue';
+        <tr class="row" (click)="selectedCode.set(i.code)">
+          <td
+            [nzChecked]="checked().has(i.code)"
+            [nzDisabled]="!payable"
+            (nzCheckedChange)="toggle(i.code, $event)"
+            (click)="$event.stopPropagation()"
+          ></td>
+          <td><span class="kv-num code">{{ i.code }}</span></td>
+          <td>
+            <strong class="kv-num">{{ i.apartment }}</strong>
+            <div class="kv-caption">{{ i.owner }}</div>
+          </td>
+          <td class="kv-secondary">{{ i.period | kvDate: 'period' }}</td>
+          <td nzAlign="right" class="kv-num amount">{{ i.total | vnd }}</td>
+          <td class="kv-num">
+            {{ i.dueDate | kvDate }}
+            @if (i.status === 'overdue') {
+              <div class="late">Trễ {{ daysLate(i) }} ngày</div>
+            } @else if (i.status === 'paid' && i.paidAt) {
+              <div class="kv-caption">Đã thu {{ i.paidAt | kvDate }}</div>
+            }
+          </td>
+          <td><kv-status [meta]="STATUS[i.status]" /></td>
+          <td nzAlign="right">
+            <span class="kv-row-actions">
+              @if (payable) {
+                <button class="act" type="button" nz-tooltip nzTooltipTitle="Ghi nhận thanh toán" (click)="$event.stopPropagation(); markPaid(i)">
+                  <kv-icon name="checkCircle" [size]="16" />
+                </button>
+              }
+              <button class="act" type="button" nz-tooltip nzTooltipTitle="In hóa đơn" (click)="$event.stopPropagation()">
+                <kv-icon name="print" [size]="16" />
+              </button>
+            </span>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </nz-table>
+</section>
+
+<nz-drawer [nzVisible]="!!selected()" [nzWidth]="520" [nzTitle]="drawerTitle" [nzFooter]="drawerFooter" (nzOnClose)="selectedCode.set(null)">
+  <ng-container *nzDrawerContent>
+    @if (selected(); as i) {
+      <div class="inv">
+        <dl class="facts">
+          <div><dt>Căn hộ</dt><dd class="kv-num">{{ i.apartment }}</dd></div>
+          <div><dt>Chủ hộ</dt><dd>{{ i.owner }}</dd></div>
+          <div><dt>Kỳ</dt><dd>{{ i.period | kvDate: 'period' }}</dd></div>
+          <div><dt>Hạn thanh toán</dt><dd class="kv-num">{{ i.dueDate | kvDate }}</dd></div>
+        </dl>
+
+        <h3 class="kv-overline sec">Chi tiết phí</h3>
+        <ul class="items">
+          @for (it of i.items; track it.name) {
+            <li>
+              <div>
+                <span class="items__name">{{ it.name }}</span>
+                <span class="kv-caption">{{ it.detail }}</span>
+              </div>
+              <span class="kv-num">{{ it.amount | vnd }}</span>
+            </li>
+          }
+        </ul>
+        <div class="grand">
+          <span>Tổng cộng</span>
+          <strong class="kv-num">{{ i.total | vnd }}</strong>
+        </div>
+
+        <h3 class="kv-overline sec">Thanh toán</h3>
+        @if (i.status === 'paid') {
+          <div class="pay pay--ok">
+            <kv-icon name="checkCircle" [size]="20" />
+            <div>
+              <strong>Đã thanh toán</strong>
+              <span class="kv-caption">{{ i.method || 'Chuyển khoản' }} · {{ i.paidAt ? (i.paidAt | kvDate: 'dateTime') : '' }}</span>
+            </div>
+          </div>
+        } @else {
+          <div class="pay" [class.pay--bad]="i.status === 'overdue'">
+            <kv-icon [name]="i.status === 'overdue' ? 'alert' : 'clock'" [size]="20" />
+            <div>
+              <strong>{{ i.status === 'overdue' ? 'Quá hạn ' + daysLate(i) + ' ngày' : 'Chờ thanh toán' }}</strong>
+              <span class="kv-caption">Cư dân có thể thanh toán qua ứng dụng (VNPay, MoMo) hoặc tại quầy lễ tân.</span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </ng-container>
+</nz-drawer>
+
+<ng-template #drawerTitle>
+  @if (selected(); as i) {
+    <div class="dtitle">
+      <span class="dtitle__code kv-num">{{ i.code }}</span>
+      <kv-status [meta]="STATUS[i.status]" />
+    </div>
+  }
+</ng-template>
+
+<ng-template #drawerFooter>
+  @if (selected(); as i) {
+    <div class="dfoot">
+      <button nz-button><kv-icon name="print" [size]="16" class="btn-icon" />In</button>
+      @if (i.status === 'unpaid' || i.status === 'overdue') {
+        <button nz-button (click)="remind([i.code])"><kv-icon name="bell" [size]="16" class="btn-icon" />Nhắc thanh toán</button>
+        <button nz-button nzType="primary" (click)="markPaid(i)"><kv-icon name="check" [size]="16" class="btn-icon" />Ghi nhận đã thu</button>
+      }
+    </div>
+  }
+</ng-template>
+
+<ng-template #total let-total>{{ total | num }} hóa đơn</ng-template>
+
+<ng-template #noResult>
+  <kv-empty icon="invoices" message="Không có hóa đơn nào khớp bộ lọc.">
+    <button nz-button (click)="reset()">Xóa bộ lọc</button>
+  </kv-empty>
+</ng-template>

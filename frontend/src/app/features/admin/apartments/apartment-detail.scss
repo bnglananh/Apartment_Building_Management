@@ -1,0 +1,103 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--kv-space-4) var(--kv-space-6);
+  margin: 0;
+  padding: var(--kv-space-6);
+  background: var(--kv-linen);
+  border-bottom: var(--kv-border);
+
+  dt {
+    @include kv-overline;
+    margin-bottom: 4px;
+  }
+  dd {
+    margin: 0;
+    font-weight: 500;
+  }
+  .debt {
+    color: var(--kv-error);
+    font-weight: 600;
+  }
+}
+
+.tabs {
+  padding: 0 var(--kv-space-6);
+
+  ::ng-deep .ant-tabs-nav {
+    margin-bottom: var(--kv-space-2);
+  }
+  ::ng-deep .ant-tabs-tab {
+    font-size: 14px;
+    padding: 14px 0;
+  }
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--kv-space-3);
+    min-height: var(--kv-row-height);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--kv-sand-soft);
+    animation: kv-fade-rise var(--kv-dur-slow) var(--kv-ease) both;
+  }
+
+  &__main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    strong {
+      font-weight: 600;
+    }
+  }
+
+  &__end {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+}
+
+.li-icon {
+  color: var(--kv-walnut);
+  width: 36px !important;
+  height: 36px !important;
+  align-items: center;
+  justify-content: center;
+  background: var(--kv-linen);
+  border-radius: var(--kv-radius-control);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--kv-linen);
+  border: 1px solid var(--kv-sand);
+  color: var(--kv-walnut);
+  font: 600 14px/1 var(--kv-font-display);
+
+  &.owner {
+    background: var(--kv-espresso);
+    border-color: var(--kv-espresso);
+    color: var(--kv-gold-light);
+  }
+}

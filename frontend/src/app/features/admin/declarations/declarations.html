@@ -1,0 +1,512 @@
+<kv-page-header
+  title="Kê khai nhân khẩu"
+  subtitle="Theo dõi tiến độ kê khai từng căn hộ · Bấm vào căn hộ để xem chi tiết, đối chiếu và phê duyệt"
+>
+  <nz-radio-group [ngModel]="viewMode()" (ngModelChange)="viewMode.set($event)" nzButtonStyle="solid">
+    <label nz-radio-button nzValue="table">
+      <kv-icon name="list" [size]="15" class="btn-icon" />Danh sách căn hộ
+    </label>
+    <label nz-radio-button nzValue="split">
+      <kv-icon name="kanban" [size]="15" class="btn-icon" />Duyệt nhanh ({{ summary().submitted }})
+    </label>
+  </nz-radio-group>
+</kv-page-header>
+
+<!-- ───────── Tổng quan tiến độ đợt kê khai ───────── -->
+<section class="summary-bar">
+  <button
+    type="button"
+    class="sum-card kv-card"
+    [class.on]="viewMode() === 'table' && stateFilter() === 'all'"
+    (click)="viewMode.set('table'); stateFilter.set('all')"
+  >
+    <span class="kv-overline">Tổng căn đang ở</span>
+    <strong class="sum-val kv-num">{{ summary().total }}</strong>
+    <span class="kv-caption">Đã nộp {{ summary().done }}/{{ summary().total }} ({{ summary().pct }}%)</span>
+  </button>
+
+  <button
+    type="button"
+    class="sum-card kv-card"
+    [class.on]="viewMode() === 'table' && stateFilter() === 'submitted'"
+    (click)="viewMode.set('table'); stateFilter.set('submitted')"
+  >
+    <span class="kv-overline">Chờ duyệt</span>
+    <strong class="sum-val sum-val--warn kv-num">{{ summary().submitted }}</strong>
+    <span class="kv-caption">Cần BQL đối chiếu</span>
+  </button>
+
+  <button
+    type="button"
+    class="sum-card kv-card"
+    [class.on]="viewMode() === 'table' && stateFilter() === 'approved'"
+    (click)="viewMode.set('table'); stateFilter.set('approved')"
+  >
+    <span class="kv-overline">Đã duyệt</span>
+    <strong class="sum-val sum-val--ok kv-num">{{ summary().approved }}</strong>
+    <span class="kv-caption">Đã cập nhật nhân khẩu</span>
+  </button>
+
+  <button
+    type="button"
+    class="sum-card kv-card"
+    [class.on]="viewMode() === 'table' && stateFilter() === 'rejected'"
+    (click)="viewMode.set('table'); stateFilter.set('rejected')"
+  >
+    <span class="kv-overline">Cần bổ sung</span>
+    <strong class="sum-val sum-val--err kv-num">{{ summary().rejected }}</strong>
+    <span class="kv-caption">Chờ chủ hộ gửi lại</span>
+  </button>
+
+  <button
+    type="button"
+    class="sum-card kv-card"
+    [class.on]="viewMode() === 'table' && stateFilter() === 'not_submitted'"
+    (click)="viewMode.set('table'); stateFilter.set('not_submitted')"
+  >
+    <span class="kv-overline">Chưa kê khai</span>
+    <strong class="sum-val kv-num">{{ summary().notSubmitted }}</strong>
+    <span class="kv-caption">Có thể gửi nhắc nhở</span>
+  </button>
+</section>
+
+<!-- ══════════════════ CHẾ ĐỘ 1: DANH SÁCH TỪNG CĂN HỘ ══════════════════ -->
+@if (viewMode() === 'table') {
+  <section class="kv-table-card">
+    <div class="toolbar">
+      <nz-input-wrapper class="search">
+        <kv-icon nzInputPrefix name="search" [size]="16" />
+        <input
+          nz-input
+          placeholder="Tìm mã căn, chủ hộ, SĐT..."
+          [ngModel]="query()"
+          (ngModelChange)="query.set($event)"
+        />
+      </nz-input-wrapper>
+
+      <nz-select
+        [ngModel]="buildingFilter()"
+        (ngModelChange)="buildingFilter.set($event)"
+        nzAllowClear
+        nzPlaceHolder="Tất cả tòa"
+        style="width: 140px"
+      >
+        @for (b of store.buildingList(); track b.code) {
+          <nz-option [nzValue]="b.code" [nzLabel]="b.name" />
+        }
+      </nz-select>
+
+      <nz-select
+        [ngModel]="stateFilter()"
+        (ngModelChange)="stateFilter.set($event)"
+        style="width: 175px"
+      >
+        <nz-option nzValue="all" nzLabel="Tất cả trạng thái" />
+        <nz-option nzValue="submitted" nzLabel="Chờ duyệt" />
+        <nz-option nzValue="approved" nzLabel="Đã duyệt" />
+        <nz-option nzValue="rejected" nzLabel="Cần bổ sung" />
+        <nz-option nzValue="not_submitted" nzLabel="Chưa kê khai" />
+      </nz-select>
+
+      <span class="kv-caption count">{{ filteredRows().length }} căn hộ</span>
+    </div>
+
+    <nz-table [nzData]="filteredRows()" [nzPageSize]="12">
+      <thead>
+        <tr>
+          <th>Căn hộ</th>
+          <th>Chủ hộ & liên hệ</th>
+          <th>Nhân khẩu</th>
+          <th>Biến động kê khai</th>
+          <th>Trạng thái</th>
+          <th>Thời điểm nộp</th>
+          <th class="kv-right">Chi tiết</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of filteredRows(); track r.apartment.code) {
+          <tr class="click-row" (click)="openDetail(r.apartment.code)">
+            <td>
+              <strong class="kv-num apt-code">{{ r.apartment.code }}</strong>
+              <div class="kv-caption">Block {{ r.apartment.building }} · Tầng {{ r.apartment.floor }}</div>
+            </td>
+            <td>
+              <strong>{{ r.submission?.owner || r.apartment.owner || '—' }}</strong>
+              <div class="kv-caption kv-num">{{ r.submission?.phone || r.apartment.phone || '—' }}</div>
+            </td>
+            <td class="kv-num">
+              @if (r.submission; as sub) {
+                <strong>{{ sub.before.length }} → {{ sub.after.length }}</strong> người
+              } @else {
+                <span>{{ r.currentMembers.length }} người</span>
+              }
+            </td>
+            <td>
+              @if (r.submission) {
+                <div class="delta-pills">
+                  @if (r.added) { <span class="pill pill--add">+{{ r.added }} mới</span> }
+                  @if (r.removed) { <span class="pill pill--rem">−{{ r.removed }} rút</span> }
+                  @if (r.changed) { <span class="pill pill--chg">{{ r.changed }} sửa</span> }
+                  @if (!r.added && !r.removed && !r.changed) {
+                    <span class="kv-caption">Không thay đổi</span>
+                  }
+                </div>
+              } @else {
+                <span class="kv-caption">Chưa có hồ sơ nộp</span>
+              }
+            </td>
+            <td>
+              <kv-status [meta]="APT_STATE_META[r.state]" />
+            </td>
+            <td class="kv-num kv-secondary">
+              @if (r.submission; as sub) {
+                <div>{{ sub.submittedAt | kvDate: 'dateTime' }}</div>
+                <div class="kv-caption">{{ relative(sub.submittedAt) }}</div>
+              } @else {
+                —
+              }
+            </td>
+            <td class="kv-right" (click)="$event.stopPropagation()">
+              <button nz-button nzSize="small" (click)="openDetail(r.apartment.code)">
+                <kv-icon name="eye" [size]="14" class="btn-icon" />Xem chi tiết
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </section>
+} @else {
+  <!-- ══════════════════ CHẾ ĐỘ 2: DUYỆT NHANH (2 CỘT) ══════════════════ -->
+  <div class="layout">
+    <aside class="kv-card side">
+      <nav class="tabs" role="tablist">
+        @for (t of tabs(); track t.key) {
+          <button
+            type="button"
+            role="tab"
+            class="tab"
+            [class.on]="tab() === t.key"
+            [attr.aria-selected]="tab() === t.key"
+            (click)="tab.set(t.key); selectedId.set(null)"
+          >
+            {{ t.label }} <span class="kv-num tab__n">{{ t.n }}</span>
+          </button>
+        }
+      </nav>
+      <div class="list">
+        @for (d of list(); track d.id; let i = $index) {
+          <button
+            type="button"
+            class="item kv-stagger"
+            [style.--i]="i"
+            [class.on]="selected()?.id === d.id"
+            (click)="select(d)"
+          >
+            <span class="av">{{ initials(d.owner) }}</span>
+            <span class="item__body">
+              <span class="item__top">
+                <strong class="kv-num">{{ d.apartment }}</strong>
+                <span class="kv-caption">{{ relative(d.submittedAt) }}</span>
+              </span>
+              <span class="item__owner">{{ d.owner }}</span>
+              <span class="item__delta kv-caption">{{ d.before.length }} → {{ d.after.length }} nhân khẩu</span>
+            </span>
+          </button>
+        } @empty {
+          <kv-empty icon="approved" message="Không có hồ sơ nào." />
+        }
+      </div>
+    </aside>
+
+    @if (selected(); as d) {
+      <section class="kv-card main">
+        <header class="head head--row">
+          <div>
+            <div class="head__id">
+              <h2 class="head__apt kv-num">{{ d.apartment }}</h2>
+              <kv-status [meta]="STATUS[d.status]" />
+            </div>
+            <p class="kv-secondary">
+              {{ d.owner }} · <span class="kv-num">{{ d.phone }}</span> · gửi lúc
+              <span class="kv-num">{{ d.submittedAt | kvDate: 'dateTime' }}</span>
+            </p>
+          </div>
+          <button nz-button nzSize="small" (click)="openDetail(d.apartment)">
+            <kv-icon name="eye" [size]="14" class="btn-icon" />Mở chi tiết căn hộ
+          </button>
+        </header>
+
+        @if (d.note) {
+          <blockquote class="note">
+            <kv-icon name="chat" [size]="16" />
+            <span>“{{ d.note }}”</span>
+          </blockquote>
+        }
+
+        <div class="stats">
+          @if (stats().added) {
+            <span class="stat stat--added"><b class="kv-num">+{{ stats().added }}</b> thêm mới</span>
+          }
+          @if (stats().removed) {
+            <span class="stat stat--removed"><b class="kv-num">−{{ stats().removed }}</b> rút khỏi hộ</span>
+          }
+          @if (stats().changed) {
+            <span class="stat stat--changed"><b class="kv-num">{{ stats().changed }}</b> thay đổi thông tin</span>
+          }
+          <span class="stat"><b class="kv-num">{{ stats().same }}</b> không đổi</span>
+          <span class="spacer"></span>
+          <label class="toggle kv-caption">
+            <input type="checkbox" [checked]="showSame()" (change)="showSame.set($any($event.target).checked)" />
+            Hiện người không đổi
+          </label>
+        </div>
+
+        <div class="cmp" role="table" aria-label="So sánh nhân khẩu trước và sau">
+          <div class="cmp__head" role="row">
+            <span role="columnheader"></span>
+            <span role="columnheader" class="kv-overline">Hiện tại (đã duyệt)</span>
+            <span role="columnheader" class="kv-overline">Kê khai mới</span>
+          </div>
+          @for (r of visibleDiff(); track r.id) {
+            <div class="cmp__row" role="row" [attr.data-kind]="r.kind">
+              <div class="cmp__kind" role="cell">
+                <span class="kind" [attr.data-kind]="r.kind">{{ KIND_LABEL[r.kind] }}</span>
+              </div>
+              <div class="cmp__side cmp__side--before" role="cell">
+                @if (r.before; as m) {
+                  @for (f of FIELDS; track f.key) {
+                    <div class="fld" [class.fld--old]="r.changed.has(f.key) || r.kind === 'removed'">
+                      <span class="fld__k">{{ f.label }}</span>
+                      <span class="fld__v" [class.kv-num]="f.key !== 'fullName' && f.key !== 'relation'">{{ value(m, f.key) }}</span>
+                    </div>
+                  }
+                } @else {
+                  <span class="none kv-caption">Chưa có trong hộ</span>
+                }
+              </div>
+              <div class="cmp__side" role="cell">
+                @if (r.after; as m) {
+                  @for (f of FIELDS; track f.key) {
+                    <div class="fld" [class.fld--diff]="r.changed.has(f.key)">
+                      <span class="fld__k">{{ f.label }}</span>
+                      <span class="fld__v" [class.kv-num]="f.key !== 'fullName' && f.key !== 'relation'">{{ value(m, f.key) }}</span>
+                    </div>
+                  }
+                } @else {
+                  <span class="none none--removed kv-caption">Rút khỏi danh sách nhân khẩu</span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        @if (d.status === 'submitted') {
+          <footer class="review">
+            <textarea
+              nz-input
+              rows="2"
+              placeholder="Ghi chú duyệt (bắt buộc khi yêu cầu bổ sung) — cư dân sẽ nhận được nội dung này"
+              [value]="reviewNote()"
+              (input)="reviewNote.set($any($event.target).value)"
+            ></textarea>
+            <div class="review__actions">
+              <span class="kv-caption">Ô tô nền vàng là thông tin khác với hồ sơ hiện tại.</span>
+              <span class="spacer"></span>
+              <button nz-button (click)="review(d, 'rejected')"><kv-icon name="edit" [size]="16" class="btn-icon" />Yêu cầu bổ sung</button>
+              <button nz-button nzType="primary" (click)="review(d, 'approved')"><kv-icon name="check" [size]="16" class="btn-icon" />Duyệt kê khai</button>
+            </div>
+          </footer>
+        } @else if (d.reviewNote) {
+          <footer class="reviewed" [attr.data-status]="d.status">
+            <kv-icon [name]="d.status === 'approved' ? 'checkCircle' : 'alert'" [size]="18" />
+            <span><strong>Ghi chú duyệt:</strong> {{ d.reviewNote }}</span>
+          </footer>
+        }
+      </section>
+    } @else {
+      <section class="kv-card main main--empty">
+        <kv-empty icon="approved" message="Đã xử lý hết hồ sơ trong mục này." />
+      </section>
+    }
+  </div>
+}
+
+<!-- ══════════════════ DRAWER CHI TIẾT KÊ KHAI CĂN HỘ ══════════════════ -->
+<nz-drawer
+  [nzVisible]="!!detailRow()"
+  [nzTitle]="detailRow() ? 'Chi tiết kê khai · Căn ' + detailRow()!.apartment.code : ''"
+  [nzWidth]="840"
+  (nzOnClose)="closeDetail()"
+>
+  <ng-container *nzDrawerContent>
+    @if (detailRow(); as row) {
+      <!-- Thông tin chung căn hộ -->
+      <section class="apt-info">
+        <div class="apt-info__head">
+          <div>
+            <div class="kv-overline">Block {{ row.apartment.building }} · Tầng {{ row.apartment.floor }}</div>
+            <h2 class="head__apt kv-num">{{ row.apartment.code }}</h2>
+          </div>
+          <kv-status [meta]="APT_STATE_META[row.state]" />
+        </div>
+
+        <div class="apt-meta">
+          <div>
+            <span class="kv-caption">Chủ hộ</span>
+            <strong>{{ row.submission?.owner || row.apartment.owner || '—' }}</strong>
+          </div>
+          <div>
+            <span class="kv-caption">Số điện thoại</span>
+            <strong class="kv-num">{{ row.submission?.phone || row.apartment.phone || '—' }}</strong>
+          </div>
+          <div>
+            <span class="kv-caption">Diện tích / Phòng ngủ</span>
+            <strong class="kv-num">{{ row.apartment.area }} m² · {{ row.apartment.bedrooms }} PN</strong>
+          </div>
+          <div>
+            <span class="kv-caption">Thời điểm nộp</span>
+            <strong class="kv-num">
+              {{ row.submission ? (row.submission.submittedAt | kvDate: 'dateTime') : 'Chưa nộp' }}
+            </strong>
+          </div>
+        </div>
+      </section>
+
+      @if (row.submission; as d) {
+        @if (d.note) {
+          <blockquote class="note">
+            <kv-icon name="chat" [size]="16" />
+            <span>“{{ d.note }}”</span>
+          </blockquote>
+        }
+
+        <div class="stats">
+          @if (detailStats().added) {
+            <span class="stat stat--added"><b class="kv-num">+{{ detailStats().added }}</b> thêm mới</span>
+          }
+          @if (detailStats().removed) {
+            <span class="stat stat--removed"><b class="kv-num">−{{ detailStats().removed }}</b> rút khỏi hộ</span>
+          }
+          @if (detailStats().changed) {
+            <span class="stat stat--changed"><b class="kv-num">{{ detailStats().changed }}</b> thay đổi thông tin</span>
+          }
+          <span class="stat"><b class="kv-num">{{ detailStats().same }}</b> không đổi</span>
+          <span class="spacer"></span>
+          <label class="toggle kv-caption">
+            <input
+              type="checkbox"
+              [checked]="detailShowSame()"
+              (change)="detailShowSame.set($any($event.target).checked)"
+            />
+            Hiện người không đổi
+          </label>
+        </div>
+
+        <div class="cmp" role="table" aria-label="Chi tiết đối chiếu nhân khẩu">
+          <div class="cmp__head" role="row">
+            <span role="columnheader"></span>
+            <span role="columnheader" class="kv-overline">Hiện tại (đã duyệt)</span>
+            <span role="columnheader" class="kv-overline">Kê khai mới</span>
+          </div>
+          @for (r of visibleDetailDiff(); track r.id) {
+            <div class="cmp__row" role="row" [attr.data-kind]="r.kind">
+              <div class="cmp__kind" role="cell">
+                <span class="kind" [attr.data-kind]="r.kind">{{ KIND_LABEL[r.kind] }}</span>
+              </div>
+              <div class="cmp__side cmp__side--before" role="cell">
+                @if (r.before; as m) {
+                  @for (f of FIELDS; track f.key) {
+                    <div class="fld" [class.fld--old]="r.changed.has(f.key) || r.kind === 'removed'">
+                      <span class="fld__k">{{ f.label }}</span>
+                      <span class="fld__v" [class.kv-num]="f.key !== 'fullName' && f.key !== 'relation'">{{ value(m, f.key) }}</span>
+                    </div>
+                  }
+                } @else {
+                  <span class="none kv-caption">Chưa có trong hộ</span>
+                }
+              </div>
+              <div class="cmp__side" role="cell">
+                @if (r.after; as m) {
+                  @for (f of FIELDS; track f.key) {
+                    <div class="fld" [class.fld--diff]="r.changed.has(f.key)">
+                      <span class="fld__k">{{ f.label }}</span>
+                      <span class="fld__v" [class.kv-num]="f.key !== 'fullName' && f.key !== 'relation'">{{ value(m, f.key) }}</span>
+                    </div>
+                  }
+                } @else {
+                  <span class="none none--removed kv-caption">Rút khỏi danh sách nhân khẩu</span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        @if (d.status === 'submitted') {
+          <footer class="review">
+            <textarea
+              nz-input
+              rows="2"
+              placeholder="Ghi chú duyệt (bắt buộc khi yêu cầu bổ sung) — cư dân sẽ nhận được nội dung này"
+              [value]="detailReviewNote()"
+              (input)="detailReviewNote.set($any($event.target).value)"
+            ></textarea>
+            <div class="review__actions">
+              <span class="kv-caption">Ô tô nền vàng là thông tin khác với hồ sơ hiện tại.</span>
+              <span class="spacer"></span>
+              <button nz-button (click)="review(d, 'rejected', true)">
+                <kv-icon name="edit" [size]="16" class="btn-icon" />Yêu cầu bổ sung
+              </button>
+              <button nz-button nzType="primary" (click)="review(d, 'approved', true)">
+                <kv-icon name="check" [size]="16" class="btn-icon" />Duyệt kê khai
+              </button>
+            </div>
+          </footer>
+        } @else if (d.reviewNote) {
+          <footer class="reviewed" [attr.data-status]="d.status">
+            <kv-icon [name]="d.status === 'approved' ? 'checkCircle' : 'alert'" [size]="18" />
+            <span><strong>Ghi chú duyệt:</strong> {{ d.reviewNote }}</span>
+          </footer>
+        }
+      } @else {
+        <!-- Căn hộ chưa nộp kê khai -->
+        <div class="unsubmitted-box">
+          <div class="unsubmitted-box__head">
+            <div>
+              <h3 class="kv-h3">Căn hộ chưa nộp kê khai kỳ này</h3>
+              <p class="kv-caption">Dưới đây là danh sách nhân khẩu hiện tại đang lưu trong hệ thống ({{ row.currentMembers.length }} người).</p>
+            </div>
+            <button
+              nz-button
+              nzType="primary"
+              [disabled]="remindedCodes().has(row.apartment.code)"
+              (click)="remindApartment(row.apartment.code)"
+            >
+              <kv-icon name="bell" [size]="15" class="btn-icon" />
+              {{ remindedCodes().has(row.apartment.code) ? 'Đã gửi nhắc nhở' : 'Gửi nhắc kê khai' }}
+            </button>
+          </div>
+
+          <div class="cur-members">
+            @for (m of row.currentMembers; track m.id) {
+              <div class="cur-member">
+                <span class="av">{{ initials(m.fullName) }}</span>
+                <div class="cur-member__body">
+                  <div class="cur-member__top">
+                    <strong>{{ m.fullName }}</strong>
+                    <span class="rel-chip" [class.head-chip]="m.relation === 'owner'">{{ RELATION_LABEL[m.relation] }}</span>
+                  </div>
+                  <div class="kv-caption kv-num">
+                    Ngày sinh: {{ m.birthDate | kvDate }} · CCCD: {{ m.idNumber || 'Chưa cập nhật' }}
+                  </div>
+                </div>
+              </div>
+            } @empty {
+              <kv-empty icon="residents" message="Chưa có dữ liệu nhân khẩu cho căn hộ này." />
+            }
+          </div>
+        </div>
+      }
+    }
+  </ng-container>
+</nz-drawer>

@@ -1,0 +1,382 @@
+// Style toàn cục. Màu, khoảng cách, chữ lấy từ token (styles/_tokens.scss) — không hard-code.
+@use 'tokens';
+@use 'mixins' as *;
+
+// ───────────── Nền tảng ─────────────
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--kv-ivory);
+  color: var(--kv-espresso);
+  @include kv-body;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--kv-gold-tint);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--kv-espresso);
+}
+
+.kv-display {
+  @include kv-display;
+}
+.kv-h1 {
+  @include kv-h1;
+}
+.kv-h2 {
+  @include kv-h2;
+}
+.kv-h3 {
+  @include kv-h3;
+}
+.kv-caption {
+  @include kv-caption;
+  color: var(--kv-text-secondary);
+}
+.kv-overline {
+  @include kv-overline;
+}
+.kv-num {
+  @include kv-numeric;
+}
+.kv-secondary {
+  color: var(--kv-text-secondary);
+}
+.kv-right {
+  text-align: right;
+}
+
+// Bề mặt card chuẩn: trắng, bo 10, viền sand, bóng mức 1, padding 24.
+.kv-card {
+  background: var(--kv-white);
+  border: var(--kv-border);
+  border-radius: var(--kv-radius-card);
+  box-shadow: var(--kv-shadow-1);
+  padding: var(--kv-space-6);
+
+  &--hover {
+    transition:
+      transform var(--kv-dur-base) var(--kv-ease),
+      box-shadow var(--kv-dur-base) var(--kv-ease);
+    cursor: pointer;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--kv-shadow-2);
+    }
+  }
+
+  &__title {
+    @include kv-h2;
+    margin-bottom: var(--kv-space-4);
+    display: flex;
+    align-items: center;
+    gap: var(--kv-space-2);
+  }
+}
+
+// ───────────── Chuyển động ─────────────
+// Trang: mờ dần + trượt lên 8px, 320ms. Mỗi trang đặt class này ở phần tử gốc.
+.kv-page {
+  animation: kv-fade-rise var(--kv-dur-slow) var(--kv-ease) both;
+}
+
+// Danh sách: xuất hiện lần lượt cách 40ms, tối đa 8 phần tử. Đặt --i trên từng phần tử.
+.kv-stagger {
+  animation: kv-fade-rise var(--kv-dur-slow) var(--kv-ease) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 40ms);
+}
+
+@keyframes kv-fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kv-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+// Skeleton: khối linen nhấp nháy độ mờ, không shimmer.
+.kv-skeleton {
+  background: var(--kv-linen);
+  border-radius: var(--kv-radius-control);
+  animation: kv-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes kv-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@include kv-reduced-motion {
+  .kv-page,
+  .kv-stagger {
+    animation-name: kv-fade;
+  }
+  .kv-card--hover:hover {
+    transform: none;
+  }
+}
+
+// Nút khi nhấn
+.ant-btn:not([disabled]):active {
+  transform: scale(0.98);
+}
+.ant-btn {
+  transition:
+    all var(--kv-dur-fast) var(--kv-ease),
+    transform 100ms var(--kv-ease);
+  font-weight: 500;
+  box-shadow: none !important;
+}
+.ant-btn-primary:not([disabled]):hover,
+.ant-btn-primary:not([disabled]):focus {
+  background: var(--kv-walnut);
+  border-color: var(--kv-walnut);
+}
+
+// ───────────── Tùy biến ng-zorro ─────────────
+// Bảng: header linen, chữ overline walnut; dòng 56px; không kẻ dọc; thao tác chỉ hiện khi hover dòng.
+.ant-table {
+  background: transparent;
+
+  .ant-table-thead > tr > th {
+    @include kv-overline;
+    background: var(--kv-linen);
+    border-bottom: var(--kv-border);
+    padding-top: 12px;
+    padding-bottom: 12px;
+
+    &::before {
+      display: none; // bỏ vạch dọc giữa các cột
+    }
+  }
+
+  .ant-table-tbody > tr > td {
+    height: var(--kv-row-height);
+    padding-top: 8px;
+    padding-bottom: 8px;
+    border-bottom-color: var(--kv-sand-soft);
+    transition: background var(--kv-dur-fast) var(--kv-ease);
+  }
+
+  // Lề trái/phải 24px khớp padding card
+  .ant-table-thead > tr > th:first-child,
+  .ant-table-tbody > tr > td:first-child {
+    padding-left: var(--kv-space-6);
+  }
+  .ant-table-thead > tr > th:last-child,
+  .ant-table-tbody > tr > td:last-child {
+    padding-right: var(--kv-space-6);
+  }
+
+  .ant-table-tbody > tr.ant-table-row:hover > td {
+    background: var(--kv-linen-hover);
+  }
+
+  .kv-row-actions {
+    opacity: 0;
+    transition: opacity var(--kv-dur-fast) var(--kv-ease);
+    display: inline-flex;
+    gap: 2px;
+  }
+  tr:hover .kv-row-actions,
+  tr:focus-within .kv-row-actions {
+    opacity: 1;
+  }
+}
+
+.kv-table-card {
+  background: var(--kv-white);
+  border: var(--kv-border);
+  border-radius: var(--kv-radius-card);
+  box-shadow: var(--kv-shadow-1);
+  overflow: hidden;
+
+  .ant-table-pagination.ant-pagination {
+    margin: var(--kv-space-4) var(--kv-space-6);
+  }
+}
+
+.ant-card {
+  border-color: var(--kv-sand);
+  box-shadow: var(--kv-shadow-1);
+}
+
+// Tab: vạch chỉ báo gold
+.ant-tabs-ink-bar {
+  background: var(--kv-gold);
+}
+.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--kv-espresso);
+  font-weight: 600;
+}
+.ant-tabs-tab:hover {
+  color: var(--kv-walnut);
+}
+.ant-tabs-top > .ant-tabs-nav::before {
+  border-bottom-color: var(--kv-sand);
+}
+
+// Segmented / radio-button đang chọn: nền espresso
+.ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  background: var(--kv-espresso);
+  border-color: var(--kv-espresso);
+  color: var(--kv-ivory);
+}
+
+// Ô nhập: focus viền gold
+.ant-input:focus,
+.ant-input-focused,
+.ant-input-affix-wrapper:focus,
+.ant-input-affix-wrapper-focused,
+.ant-select-focused:not(.ant-select-disabled).ant-select:not(.ant-select-customize-input) .ant-select-selector,
+.ant-input-number-focused,
+.ant-picker-focused {
+  border-color: var(--kv-gold) !important;
+  box-shadow: 0 0 0 2px rgba(184, 146, 74, 0.16) !important;
+}
+.ant-input:hover,
+.ant-input-affix-wrapper:hover,
+.ant-select:not(.ant-select-disabled):hover .ant-select-selector,
+.ant-picker:hover,
+.ant-input-number:hover {
+  border-color: var(--kv-gold);
+}
+
+// Form: nhãn trên ô nhập; bắt buộc = chấm gold thay vì * đỏ
+.ant-form-vertical .ant-form-item-label {
+  padding-bottom: 6px;
+
+  > label {
+    @include kv-caption;
+    color: var(--kv-walnut);
+  }
+}
+.ant-form-item-label > label.ant-form-item-required:not(.ant-form-item-required-mark-optional)::before {
+  display: none !important;
+}
+.ant-form .ant-form-item-label > label.ant-form-item-required::after {
+  content: '' !important;
+  display: inline-block !important;
+  position: static;
+  width: 5px;
+  height: 5px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--kv-gold);
+  visibility: visible;
+}
+
+// Drawer / modal: bo 10, bóng mức 2, tiêu đề serif
+.ant-drawer-content {
+  background: var(--kv-white);
+}
+.ant-drawer-header {
+  border-bottom-color: var(--kv-sand);
+  padding: 20px var(--kv-space-6);
+}
+.ant-drawer-title {
+  @include kv-h2;
+}
+.ant-drawer-body {
+  padding: var(--kv-space-6);
+}
+.ant-drawer-footer {
+  border-top-color: var(--kv-sand);
+  padding: var(--kv-space-3) var(--kv-space-6);
+}
+.ant-modal-content {
+  border-radius: var(--kv-radius-card);
+  box-shadow: var(--kv-shadow-2);
+}
+.ant-modal-confirm-title {
+  @include kv-h2;
+}
+.ant-dropdown-menu,
+.ant-select-dropdown,
+.ant-picker-dropdown .ant-picker-panel-container,
+.ant-popover-inner {
+  border-radius: var(--kv-radius-control);
+  box-shadow: var(--kv-shadow-2);
+}
+
+// Thông báo (toast) từ góc phải
+.ant-message-notice-content,
+.ant-notification-notice {
+  border-radius: var(--kv-radius-control);
+  box-shadow: var(--kv-shadow-2);
+}
+
+.ant-badge-count,
+.ant-badge-dot {
+  box-shadow: none;
+}
+
+.ant-breadcrumb {
+  @include kv-caption;
+  a {
+    color: var(--kv-text-secondary);
+  }
+  li:last-child {
+    color: var(--kv-espresso);
+  }
+}
+
+.ant-progress-bg {
+  background-color: var(--kv-gold);
+}
+.ant-progress-inner {
+  background-color: var(--kv-linen);
+}
+
+// Thanh cuộn mảnh, tông cát
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--kv-sand) transparent;
+}
+
+// Placeholder cho ô nhập native (ng-zorro dùng @input-placeholder-color trong theme.less)
+::placeholder {
+  color: var(--kv-placeholder);
+  opacity: 1;
+}
+
+// Huy hiệu nền gold: luôn dùng nền gold sáng + chữ đậm để không bị chìm
+.ant-badge-count {
+  background: var(--kv-gold-surface);
+  color: var(--kv-on-gold) !important;
+  border: 1px solid var(--kv-gold-border);
+  font-weight: 700;
+
+  .ant-scroll-number-only,
+  .ant-scroll-number-only-unit,
+  p {
+    color: var(--kv-on-gold) !important;
+  }
+}
+
+.ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled):hover {
+  color: var(--kv-ivory);
+  background: var(--kv-walnut);
+  border-color: var(--kv-walnut);
+}

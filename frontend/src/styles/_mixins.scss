@@ -1,0 +1,38 @@
+// Mixin dùng trong style component: @use 'mixins' as *;
+// Chỉ chứa mixin, không sinh CSS, nên @use ở nhiều component không bị lặp.
+
+// Thang chữ (web)
+@mixin kv-display { font: 600 32px/40px var(--kv-font-display); font-variant-numeric: lining-nums; }
+@mixin kv-h1 { font: 600 24px/32px var(--kv-font-display); font-variant-numeric: lining-nums; }
+@mixin kv-h2 { font: 600 18px/26px var(--kv-font-body); }
+@mixin kv-h3 { font: 600 15px/22px var(--kv-font-body); }
+@mixin kv-body { font: 400 14px/22px var(--kv-font-body); }
+@mixin kv-caption { font: 500 12px/18px var(--kv-font-body); letter-spacing: 0.02em; }
+@mixin kv-overline {
+  font: 600 11px/16px var(--kv-font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kv-walnut);
+}
+@mixin kv-numeric { font-variant-numeric: tabular-nums lining-nums; }
+@mixin kv-ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+// Tiêu đề trang có vạch gold 24×2px bên dưới
+@mixin kv-page-title {
+  @include kv-h1;
+  &::after {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 2px;
+    margin-top: var(--kv-space-2);
+    background: var(--kv-gold);
+  }
+}
+
+// Tôn trọng giảm chuyển động: tắt trượt, chỉ giữ mờ dần
+@mixin kv-reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}

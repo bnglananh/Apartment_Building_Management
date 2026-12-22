@@ -1,0 +1,193 @@
+<kv-page-header title="Tạo khảo sát" subtitle="Soạn câu hỏi, xem trước giao diện trên ứng dụng cư dân rồi phát hành">
+  <button nz-button (click)="saveDraft()">Lưu nháp</button>
+  <button nz-button nzType="primary" (click)="publish()"><kv-icon name="send" [size]="16" class="btn-icon" />Phát hành</button>
+</kv-page-header>
+
+<div class="layout">
+  <div class="editor" #editor>
+    <!-- Thông tin chung -->
+    <section class="kv-card meta">
+      <input
+        class="meta__title"
+        placeholder="Tiêu đề khảo sát"
+        aria-label="Tiêu đề khảo sát"
+        [class.invalid]="submitted() && !title().trim()"
+        [value]="title()"
+        (input)="title.set($any($event.target).value)"
+      />
+      <textarea
+        class="meta__desc"
+        rows="2"
+        placeholder="Mô tả ngắn cho cư dân (không bắt buộc)"
+        aria-label="Mô tả"
+        [value]="description()"
+        (input)="description.set($any($event.target).value)"
+      ></textarea>
+      <div class="meta__row">
+        <label class="field">
+          <span class="kv-overline">Đối tượng</span>
+          <nz-radio-group [ngModel]="audience()" (ngModelChange)="audience.set($event)" nzButtonStyle="solid" nzSize="small">
+            <label nz-radio-button nzValue="all">Toàn bộ</label>
+            <label nz-radio-button nzValue="A">Block A</label>
+            <label nz-radio-button nzValue="B">Block B</label>
+          </nz-radio-group>
+        </label>
+        <label class="field">
+          <span class="kv-overline">Hạn trả lời</span>
+          <nz-date-picker
+            nzSize="small"
+            nzFormat="dd/MM/yyyy"
+            nzPlaceHolder="Không giới hạn"
+            [nzDisabledDate]="disabledDate"
+            [ngModel]="deadline()"
+            (ngModelChange)="deadline.set($event)"
+          />
+        </label>
+        <label class="field field--inline">
+          <nz-switch nzSize="small" [ngModel]="anonymous()" (ngModelChange)="anonymous.set($event)" />
+          <span>Ẩn danh người trả lời</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Câu hỏi -->
+    <div class="qs" cdkDropList (cdkDropListDropped)="drop($event)">
+      @for (q of questions(); track q.id; let i = $index) {
+        @let err = submitted() ? errors().get(q.id) : undefined;
+        <article
+          class="kv-card q"
+          cdkDrag
+          [attr.data-q]="q.id"
+          [class.q--active]="activeId() === q.id"
+          [class.q--error]="!!err"
+          (focusin)="activeId.set(q.id)"
+          (click)="activeId.set(q.id)"
+        >
+          <div class="q__ph" *cdkDragPlaceholder></div>
+          <header class="q__head">
+            <span class="q__grip" cdkDragHandle nz-tooltip nzTooltipTitle="Kéo để sắp xếp" aria-label="Kéo để sắp xếp">
+              <kv-icon name="drag" [size]="16" />
+            </span>
+            <span class="q__no kv-num">Câu {{ i + 1 }}</span>
+            <span class="spacer"></span>
+            <div class="types" role="radiogroup" aria-label="Loại câu hỏi">
+              @for (t of TYPES; track t) {
+                <button type="button" role="radio" [attr.aria-checked]="q.type === t" [class.on]="q.type === t" (click)="setType(q, t)">
+                  <kv-icon [name]="TYPE_ICON[t]" [size]="14" />{{ TYPE_LABEL[t] }}
+                </button>
+              }
+            </div>
+          </header>
+
+          <input
+            class="q__text"
+            placeholder="Nhập câu hỏi"
+            [attr.aria-label]="'Nội dung câu ' + (i + 1)"
+            [value]="q.text"
+            (input)="update(q.id, { text: $any($event.target).value })"
+          />
+
+          @if (q.type !== 'text') {
+            <div class="opts">
+              @for (o of q.options; track $index; let k = $index) {
+                <div class="opt">
+                  <span class="opt__mark" [class.opt__mark--box]="q.type === 'multiple'"></span>
+                  <input
+                    [placeholder]="'Lựa chọn ' + (k + 1)"
+                    [attr.aria-label]="'Lựa chọn ' + (k + 1)"
+                    [value]="o"
+                    (input)="setOption(q, k, $any($event.target).value)"
+                    (keydown)="optionKey($event, q, k)"
+                  />
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    [disabled]="q.options.length <= 2"
+                    (click)="removeOption(q, k)"
+                    aria-label="Xóa lựa chọn"
+                  >
+                    <kv-icon name="close" [size]="14" />
+                  </button>
+                </div>
+              }
+              <button type="button" class="opt-add" (click)="addOption(q)"><kv-icon name="add" [size]="14" />Thêm lựa chọn</button>
+            </div>
+          } @else {
+            <div class="text-ph kv-caption">Cư dân nhập câu trả lời tự do (tối đa 500 ký tự)</div>
+          }
+
+          <footer class="q__foot">
+            @if (err) {
+              <span class="q__err"><kv-icon name="alert" [size]="14" />{{ err }}</span>
+            }
+            <span class="spacer"></span>
+            <label class="req">
+              <nz-switch nzSize="small" [ngModel]="q.required" (ngModelChange)="update(q.id, { required: $event })" />
+              Bắt buộc
+            </label>
+            <span class="sep"></span>
+            <button type="button" class="icon-btn" nz-tooltip nzTooltipTitle="Nhân bản" (click)="duplicate(q)" aria-label="Nhân bản">
+              <kv-icon name="copy" [size]="16" />
+            </button>
+            <button type="button" class="icon-btn icon-btn--danger" nz-tooltip nzTooltipTitle="Xóa câu hỏi" (click)="remove(q)" aria-label="Xóa câu hỏi">
+              <kv-icon name="trash" [size]="16" />
+            </button>
+          </footer>
+        </article>
+      }
+    </div>
+
+    <div class="adder">
+      <span class="kv-caption">Thêm câu hỏi</span>
+      @for (t of TYPES; track t) {
+        <button nz-button (click)="add(t)"><kv-icon [name]="TYPE_ICON[t]" [size]="14" class="btn-icon" />{{ TYPE_LABEL[t] }}</button>
+      }
+    </div>
+  </div>
+
+  <!-- Xem trước trên app cư dân -->
+  <aside class="preview" aria-label="Xem trước trên ứng dụng cư dân">
+    <span class="kv-overline preview__label">Xem trước trên ứng dụng</span>
+    <div class="phone">
+      <div class="phone__bar">
+        <kv-icon name="chevronLeft" [size]="18" />
+        <span>Khảo sát</span>
+      </div>
+      <div class="phone__body">
+        <h3 class="p-title">{{ title() || 'Tiêu đề khảo sát' }}</h3>
+        @if (description()) {
+          <p class="p-desc">{{ description() }}</p>
+        }
+        <div class="p-meta">
+          <span><kv-icon name="clock" [size]="12" />{{ deadline() ? 'Hạn ' + fmtDate(deadline()!) : 'Không giới hạn' }}</span>
+          <span>{{ questions().length }} câu hỏi</span>
+          @if (anonymous()) {
+            <span><kv-icon name="shield" [size]="12" />Ẩn danh</span>
+          }
+        </div>
+
+        @for (q of questions(); track q.id; let i = $index) {
+          <div class="p-q" [class.p-q--active]="activeId() === q.id">
+            <p class="p-q__text">
+              <span class="kv-num">{{ i + 1 }}.</span> {{ q.text || 'Câu hỏi chưa có nội dung' }}
+              @if (q.required) {
+                <span class="p-req">*</span>
+              }
+            </p>
+            @if (q.type === 'text') {
+              <div class="p-input">Nhập câu trả lời…</div>
+            } @else {
+              @for (o of q.options; track $index) {
+                <div class="p-opt">
+                  <span class="opt__mark" [class.opt__mark--box]="q.type === 'multiple'"></span>
+                  {{ o || '…' }}
+                </div>
+              }
+            }
+          </div>
+        }
+        <div class="p-submit">Gửi khảo sát</div>
+      </div>
+    </div>
+  </aside>
+</div>

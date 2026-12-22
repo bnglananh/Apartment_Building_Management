@@ -1,0 +1,88 @@
+// Design token — khớp với docs/design-tokens.json.
+// Dùng trong component: color: var(--kv-espresso); không hard-code màu.
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:wght@600&display=swap');
+
+:root {
+  // Màu chính
+  --kv-espresso: #3b2a20;
+  --kv-espresso-deep: #33241b;
+  --kv-walnut: #6b4f3a;
+  --kv-gold: #b8924a;
+  --kv-gold-deep: #7c5e26;
+  // Vàng sáng cho chữ / icon trên nền espresso (logo, mục menu đang chọn) — 6.6:1
+  --kv-gold-light: #d4b06a;
+  // Nền gold sáng + chữ đậm cho huy hiệu / badge có chữ (tương phản 10.6:1, không bị chìm)
+  --kv-gold-surface: #ead29f;
+  --kv-gold-border: #c9a65e;
+  --kv-on-gold: #2a1c14;
+  --kv-sand: #e8dcc8;
+  --kv-sand-soft: #efe6d8;
+  --kv-ivory: #faf7f2;
+  --kv-linen: #f3ece1;
+  --kv-linen-hover: #faf5ec;
+  --kv-white: #ffffff;
+  --kv-sage: #5f6f52;
+  --kv-text-secondary: #6c5c4e;
+  --kv-sidebar-text: #e6dac7;
+  // Chữ phụ trên nền espresso (nhãn nhóm, "Sắp có"): màu đặc, đạt 5.7:1 — không dùng opacity thấp
+  --kv-on-dark-subtle: #b5a590;
+  --kv-placeholder: #a08f7c;
+  --kv-gold-tint: rgba(184, 146, 74, 0.14);
+  --kv-ripple: rgba(184, 146, 74, 0.12);
+
+  // Trạng thái (chữ / nền)
+  --kv-success: #5f6f52;
+  --kv-success-bg: #e9ede3;
+  --kv-warning: #8a5a14;
+  --kv-warning-bg: #f6ead3;
+  --kv-error: #9c3d30;
+  --kv-error-bg: #f4e1dc;
+  --kv-info: #4e5d6a;
+  --kv-info-bg: #e5e9ec;
+  --kv-neutral: #6c5c4e;
+  --kv-neutral-bg: #efe8dd;
+
+  // Biểu đồ
+  --kv-chart-1: #b8924a;
+  --kv-chart-2: #6b4f3a;
+  --kv-chart-3: #5f6f52;
+  --kv-chart-4: #c9b48a;
+  --kv-chart-5: #8c7b6b;
+
+  // Chữ
+  --kv-font-display: 'Playfair Display', Georgia, serif;
+  --kv-font-body: 'Be Vietnam Pro', system-ui, sans-serif;
+
+  // Khoảng cách (lưới 4px)
+  --kv-space-1: 4px;
+  --kv-space-2: 8px;
+  --kv-space-3: 12px;
+  --kv-space-4: 16px;
+  --kv-space-6: 24px;
+  --kv-space-8: 32px;
+  --kv-space-12: 48px;
+
+  // Bo góc, viền, bóng
+  --kv-radius-control: 6px;
+  --kv-radius-card: 10px;
+  --kv-radius-sheet: 14px;
+  --kv-border: 1px solid var(--kv-sand);
+  --kv-shadow-1: 0 1px 2px rgba(59, 42, 32, 0.06), 0 1px 1px rgba(59, 42, 32, 0.04);
+  --kv-shadow-2: 0 8px 24px rgba(59, 42, 32, 0.1);
+
+  // Chuyển động
+  --kv-ease: cubic-bezier(0.2, 0, 0, 1);
+  --kv-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --kv-dur-fast: 150ms;
+  --kv-dur-base: 220ms;
+  --kv-dur-slow: 320ms;
+  --kv-dur-exit: 160ms;
+
+  // Bố cục
+  --kv-sider-width: 248px;
+  --kv-sider-collapsed: 72px;
+  --kv-header-height: 64px;
+  --kv-content-max: 1440px;
+  --kv-content-padding: 32px;
+  --kv-row-height: 56px;
+}

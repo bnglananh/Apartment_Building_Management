@@ -1,0 +1,155 @@
+<nz-layout class="shell">
+  <nz-sider
+    class="sider"
+    nzTheme="dark"
+    [nzWidth]="248"
+    [nzCollapsedWidth]="72"
+    [nzCollapsed]="collapsed()"
+    [nzTrigger]="null"
+  >
+    <a class="brand" routerLink="/admin/dashboard" [class.brand--mini]="collapsed()">
+      @if (collapsed()) {
+        <span class="brand__mark">KV</span>
+      } @else {
+        <span class="brand__name">KHUÔNG VIỆT</span>
+        <span class="brand__sub">RESIDENCE</span>
+      }
+    </a>
+
+    <nav class="nav" aria-label="Menu quản trị">
+      @for (group of menu; track $index) {
+        @if (group.label) {
+          @if (collapsed()) {
+            <span class="nav__sep"></span>
+          } @else {
+            <span class="nav__group">{{ group.label }}</span>
+          }
+        }
+        @for (item of group.items; track item.path) {
+          <a
+            class="nav__item"
+            [routerLink]="['/admin', item.path]"
+            routerLinkActive="active"
+            [nz-tooltip]="collapsed() ? item.label : null"
+            nzTooltipPlacement="right"
+          >
+            <kv-icon [name]="item.icon" [size]="20" />
+            @if (!collapsed()) {
+              <span class="nav__label">{{ item.label }}</span>
+              @if (!item.ready) {
+                <span class="nav__soon">Sắp có</span>
+              }
+            }
+          </a>
+        }
+      }
+    </nav>
+
+    <button class="collapse" type="button" (click)="toggle()" [attr.aria-label]="collapsed() ? 'Mở rộng menu' : 'Thu gọn menu'">
+      <kv-icon [name]="collapsed() ? 'expand' : 'collapse'" [size]="18" />
+      @if (!collapsed()) {
+        <span>Thu gọn</span>
+      }
+    </button>
+  </nz-sider>
+
+  <nz-layout class="main">
+    <header class="header">
+      <nz-breadcrumb class="crumb">
+        <nz-breadcrumb-item><a routerLink="/admin/dashboard">Khuông Việt</a></nz-breadcrumb-item>
+        @if (crumb()?.group) {
+          <nz-breadcrumb-item>{{ crumb()!.group }}</nz-breadcrumb-item>
+        }
+        @if (crumb()) {
+          <nz-breadcrumb-item>{{ crumb()!.item.label }}</nz-breadcrumb-item>
+        }
+      </nz-breadcrumb>
+
+      <div class="header__right">
+        <nz-input-wrapper class="search">
+          <kv-icon nzInputPrefix name="search" [size]="16" />
+          <input
+            nz-input
+            placeholder="Tìm căn hộ, chủ hộ…"
+            aria-label="Tìm căn hộ hoặc chủ hộ"
+            [value]="query()"
+            (input)="query.set($any($event.target).value)"
+            [nzAutocomplete]="auto"
+          />
+        </nz-input-wrapper>
+        <nz-autocomplete #auto (selectionChange)="openApartment($event.nzValue)">
+          @for (a of suggestions(); track a.code) {
+            <nz-auto-option [nzValue]="a.code" [nzLabel]="a.code">
+              <span class="opt">
+                <strong class="kv-num">{{ a.code }}</strong>
+                <span class="kv-secondary">{{ a.owner ?? 'Căn trống' }}</span>
+              </span>
+            </nz-auto-option>
+          }
+        </nz-autocomplete>
+
+        <button
+          class="icon-btn"
+          type="button"
+          nz-popover
+          nzPopoverTrigger="click"
+          nzPopoverPlacement="bottomRight"
+          [nzPopoverContent]="notiTpl"
+          [nzPopoverTitle]="notiTitle"
+          nzPopoverOverlayClassName="kv-noti-pop"
+          [attr.aria-label]="'Thông báo, ' + store.unreadCount() + ' chưa đọc'"
+        >
+          <nz-badge [nzCount]="store.unreadCount()" [nzOverflowCount]="9" nzSize="small">
+            <kv-icon name="bell" [size]="20" [class.ring]="ring()" />
+          </nz-badge>
+        </button>
+
+        <span class="divider"></span>
+
+        <button class="me" type="button" nz-dropdown nzTrigger="click" nzPlacement="bottomRight" [nzDropdownMenu]="meMenu">
+          <span class="avatar">{{ initials() }}</span>
+          <span class="me__text">
+            <span class="me__name">{{ user()?.fullName }}</span>
+            <span class="me__role">{{ roleLabel() }}</span>
+          </span>
+          <kv-icon name="chevronDown" [size]="16" />
+        </button>
+        <nz-dropdown-menu #meMenu="nzDropdownMenu">
+          <ul nz-menu>
+            <li nz-menu-item><kv-icon name="account" [size]="16" class="mi" /> Hồ sơ cá nhân</li>
+            <li nz-menu-item><kv-icon name="settings" [size]="16" class="mi" /> Cài đặt</li>
+            <li nz-menu-divider></li>
+            <li nz-menu-item (click)="logout()"><kv-icon name="logout" [size]="16" class="mi" /> Đăng xuất</li>
+          </ul>
+        </nz-dropdown-menu>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </nz-layout>
+</nz-layout>
+
+<ng-template #notiTitle>
+  <div class="noti-title">
+    <span>Thông báo</span>
+    @if (store.unreadCount() > 0) {
+      <a (click)="store.markAllRead()">Đánh dấu đã đọc</a>
+    }
+  </div>
+</ng-template>
+
+<ng-template #notiTpl>
+  <ul class="noti">
+    @for (n of store.notifications(); track n.id) {
+      <li [class.unread]="!n.read" (click)="openNotification(n.link, n.id)">
+        <div class="noti__head">
+          <strong>{{ n.title }}</strong>
+          <span>{{ fmt.relative(n.at) }}</span>
+        </div>
+        <p>{{ n.body }}</p>
+      </li>
+    }
+  </ul>
+</ng-template>

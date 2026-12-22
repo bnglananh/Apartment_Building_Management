@@ -1,0 +1,138 @@
+<kv-page-header title="Chỉ số điện nước" [subtitle]="'Kỳ ' + (period | kvDate: 'period') + ' · Block A, tầng 1–6 · ghi chỉ số ngày 1–3 hằng tháng'">
+  <button nz-button [disabled]="!dirty()" (click)="save()"><kv-icon name="check" [size]="16" class="btn-icon" />Lưu nháp</button>
+  <button nz-button nzType="primary" (click)="close()"><kv-icon name="invoices" [size]="16" class="btn-icon" />Chốt kỳ & tạo hóa đơn</button>
+</kv-page-header>
+
+<section class="summary">
+  <div class="kv-card progress">
+    <div class="progress__head">
+      <span class="kv-overline">Tiến độ nhập</span>
+      <span class="kv-num"><strong>{{ done() }}</strong>/{{ rows().length }} căn</span>
+    </div>
+    <div class="bar"><span [style.width.%]="progress()"></span></div>
+  </div>
+  <div class="kv-card stat">
+    <kv-icon name="electric" [size]="20" />
+    <div>
+      <span class="kv-overline">Tổng điện</span>
+      <strong class="kv-num">{{ totals().kwh | num }} kWh</strong>
+    </div>
+  </div>
+  <div class="kv-card stat">
+    <kv-icon name="water" [size]="20" />
+    <div>
+      <span class="kv-overline">Tổng nước</span>
+      <strong class="kv-num">{{ totals().m3 | num }} m³</strong>
+    </div>
+  </div>
+  <div class="kv-card stat" [class.stat--error]="problems() > 0">
+    <kv-icon name="alert" [size]="20" />
+    <div>
+      <span class="kv-overline">Cần kiểm tra</span>
+      <strong class="kv-num">{{ problems() }} căn</strong>
+    </div>
+  </div>
+</section>
+
+<section class="toolbar">
+  <nz-radio-group [ngModel]="floor()" (ngModelChange)="floor.set($event)" nzButtonStyle="solid">
+    <label nz-radio-button nzValue="all">Tất cả tầng</label>
+    @for (f of floors; track f) {
+      <label nz-radio-button [nzValue]="f">Tầng {{ f }}</label>
+    }
+  </nz-radio-group>
+  <label class="switch">
+    <nz-switch nzSize="small" [ngModel]="pendingOnly()" (ngModelChange)="pendingOnly.set($event)" />
+    Chỉ căn chưa nhập
+  </label>
+  <span class="spacer"></span>
+  <span class="keys kv-caption">
+    <kbd>Enter</kbd>/<kbd>↓</kbd> căn tiếp theo · <kbd>Shift</kbd>+<kbd>Enter</kbd>/<kbd>↑</kbd> căn trước · <kbd>←</kbd><kbd>→</kbd> đổi
+    điện/nước
+  </span>
+</section>
+
+<section class="kv-table-card" #grid>
+  <nz-table [nzData]="visible()" [nzShowPagination]="false" [nzFrontPagination]="false" [nzScroll]="{ y: 'calc(100vh - 420px)' }">
+    <thead>
+      <tr>
+        <th rowspan="2" nzWidth="110px">Căn hộ</th>
+        <th rowspan="2">Chủ hộ</th>
+        <th colspan="3" class="grp grp--e">Điện (kWh)</th>
+        <th colspan="3" class="grp grp--w">Nước (m³)</th>
+        <th rowspan="2" nzWidth="150px">Kiểm tra</th>
+      </tr>
+      <tr>
+        <th nzAlign="right" nzWidth="96px">Kỳ trước</th>
+        <th nzAlign="right" nzWidth="132px">Kỳ này</th>
+        <th nzAlign="right" nzWidth="96px">Tiêu thụ</th>
+        <th nzAlign="right" nzWidth="96px">Kỳ trước</th>
+        <th nzAlign="right" nzWidth="120px">Kỳ này</th>
+        <th nzAlign="right" nzWidth="96px">Tiêu thụ</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of visible(); track r.apartment; let i = $index) {
+        @let c = check(r);
+        <tr [class.row-error]="c.level === 'error'">
+          <td><strong class="kv-num">{{ r.apartment }}</strong></td>
+          <td class="owner">{{ r.owner }}</td>
+          <td nzAlign="right" class="kv-num kv-secondary">{{ r.electricPrev | num }}</td>
+          <td nzAlign="right">
+            <input
+              class="cell kv-num"
+              inputmode="numeric"
+              [attr.data-r]="i"
+              data-c="0"
+              [attr.data-level]="cellLevel(r, 'electricCur')"
+              [attr.aria-label]="'Chỉ số điện kỳ này căn ' + r.apartment"
+              [value]="r.electricCur ?? ''"
+              placeholder="—"
+              (input)="setValue(r.apartment, 'electricCur', $any($event.target).value)"
+              (keydown)="onKey($event, i, 'electricCur')"
+              (focus)="$any($event.target).select()"
+            />
+          </td>
+          <td nzAlign="right" class="kv-num use" [attr.data-level]="cellLevel(r, 'electricCur')">
+            @let ue = usage(r, 'electricCur');{{ ue === null ? '—' : (ue | num) }}
+          </td>
+          <td nzAlign="right" class="kv-num kv-secondary">{{ r.waterPrev | num }}</td>
+          <td nzAlign="right">
+            <input
+              class="cell kv-num"
+              inputmode="numeric"
+              [attr.data-r]="i"
+              data-c="1"
+              [attr.data-level]="cellLevel(r, 'waterCur')"
+              [attr.aria-label]="'Chỉ số nước kỳ này căn ' + r.apartment"
+              [value]="r.waterCur ?? ''"
+              placeholder="—"
+              (input)="setValue(r.apartment, 'waterCur', $any($event.target).value)"
+              (keydown)="onKey($event, i, 'waterCur')"
+              (focus)="$any($event.target).select()"
+            />
+          </td>
+          <td nzAlign="right" class="kv-num use" [attr.data-level]="cellLevel(r, 'waterCur')">
+            @let uw = usage(r, 'waterCur');{{ uw === null ? '—' : (uw | num) }}
+          </td>
+          <td>
+            @switch (c.level) {
+              @case ('ok') {
+                <kv-status tone="success" label="Hợp lệ" />
+              }
+              @case ('empty') {
+                <span class="kv-caption">Chưa nhập</span>
+              }
+              @case ('warn') {
+                <kv-status tone="warning" label="Bất thường" [nz-tooltip]="c.message" />
+              }
+              @case ('error') {
+                <kv-status tone="error" label="Sai chỉ số" [nz-tooltip]="c.message" />
+              }
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </nz-table>
+</section>

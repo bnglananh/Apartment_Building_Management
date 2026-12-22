@@ -1,0 +1,193 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.btn-icon {
+  margin-right: 8px;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, minmax(0, 1fr));
+  gap: var(--kv-space-4);
+  margin-bottom: var(--kv-space-4);
+
+  .kv-card {
+    padding: var(--kv-space-4) var(--kv-space-6);
+  }
+}
+
+.progress__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--kv-space-3);
+
+  strong {
+    font: 600 20px/1 var(--kv-font-display);
+  }
+}
+
+.bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--kv-linen);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--kv-gold);
+    border-radius: 4px;
+    transition: width var(--kv-dur-slow) var(--kv-ease);
+  }
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: var(--kv-space-3);
+
+  > kv-icon {
+    color: var(--kv-walnut);
+  }
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  strong {
+    font: 600 18px/1.3 var(--kv-font-body);
+  }
+
+  &--error {
+    > kv-icon,
+    strong {
+      color: var(--kv-error);
+    }
+  }
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--kv-space-4);
+  margin-bottom: var(--kv-space-4);
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kv-space-2);
+  cursor: pointer;
+}
+
+.spacer {
+  flex: 1;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 5px;
+  margin: 0 1px;
+  border: 1px solid var(--kv-sand);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--kv-white);
+  font: 500 11px/18px var(--kv-font-body);
+  text-align: center;
+  color: var(--kv-walnut);
+}
+
+// Nhóm cột Điện / Nước
+.grp {
+  text-align: center !important;
+  border-bottom: 1px solid var(--kv-sand) !important;
+
+  &--e {
+    box-shadow: inset 0 -2px 0 var(--kv-gold);
+  }
+  &--w {
+    box-shadow: inset 0 -2px 0 var(--kv-sage);
+  }
+}
+
+.owner {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+
+// Ô nhập: phẳng, căn phải, số tabular; focus viền gold
+.cell {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--kv-sand);
+  border-radius: var(--kv-radius-control);
+  background: var(--kv-white);
+  font: 600 14px/1 var(--kv-font-body);
+  text-align: right;
+  color: var(--kv-espresso);
+  outline: none;
+  transition:
+    border-color var(--kv-dur-fast) var(--kv-ease),
+    box-shadow var(--kv-dur-fast) var(--kv-ease),
+    background var(--kv-dur-fast) var(--kv-ease);
+
+  &::placeholder {
+    color: var(--kv-placeholder);
+  }
+  &:hover {
+    border-color: var(--kv-gold);
+  }
+  &:focus {
+    border-color: var(--kv-gold);
+    box-shadow: 0 0 0 2px rgba(184, 146, 74, 0.18);
+  }
+  &[data-level='empty'] {
+    background: var(--kv-ivory);
+  }
+  &[data-level='warn'] {
+    border-color: #e2c58f;
+    background: var(--kv-warning-bg);
+  }
+  &[data-level='error'] {
+    border-color: var(--kv-error);
+    background: var(--kv-error-bg);
+  }
+}
+
+.use {
+  font-weight: 500;
+
+  &[data-level='empty'] {
+    color: var(--kv-placeholder);
+  }
+  &[data-level='warn'] {
+    color: var(--kv-warning);
+    font-weight: 600;
+  }
+  &[data-level='error'] {
+    color: var(--kv-error);
+    font-weight: 600;
+  }
+}
+
+.row-error > td {
+  background: #fcf4f1 !important;
+}
+
+@media (max-width: 1100px) {
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .keys {
+    display: none;
+  }
+}

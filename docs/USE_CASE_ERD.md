@@ -11,7 +11,7 @@
 | A5 | **Ban quản trị** (BOARD) | Cư dân được bầu: đăng thông báo, nhắn kênh chung, trả lời cư dân | Web quản trị + App |
 | A6 | **Cư dân** | Thành viên hộ gia đình có tài khoản | App Flutter + Web cư dân |
 | A7 | **Chủ hộ** | Cư dân là chủ hộ: được kê khai và bỏ phiếu thay căn hộ | App Flutter + Web cư dân |
-| S1 | **VNPay** | Cổng thanh toán (hệ thống ngoài) | — |
+| S1 | **VietQR / VNPay** | Chuẩn chuyển khoản VietQR & cổng thanh toán VNPay (hệ thống ngoài) | — |
 | S2 | **Bộ lập lịch** (Scheduler) | Tác nhân thời gian: đánh dấu quá hạn, mở/đóng bầu cử | — |
 
 Quan hệ kế thừa: **Chủ hộ** là một **Cư dân**; **Ban quản trị** cũng là **Cư dân**. Admin có mọi quyền của Kế toán, Kỹ thuật, Bảo vệ.
@@ -29,7 +29,7 @@ flowchart LR
     BQT([Ban quản trị])
     CuDan([Cư dân])
     ChuHo([Chủ hộ])
-    VNPay[[VNPay]]
+    VNPay[[VietQR / VNPay]]
     Timer[[Scheduler]]
 
     subgraph SYS[Hệ thống quản lý chung cư Khuông Việt]
@@ -41,7 +41,7 @@ flowchart LR
         UC06((Nhập chỉ số điện nước))
         UC07((Tạo hóa đơn kỳ))
         UC08((Xem hóa đơn))
-        UC09((Thanh toán online))
+        UC09((Thanh toán VietQR / online))
         UC10((Xác nhận thu tiền))
         UC11((Gửi phản ánh))
         UC12((Phân công & xử lý phản ánh))
@@ -84,15 +84,15 @@ flowchart LR
 | Mã | Use case | Tác nhân chính | Mô tả ngắn |
 |---|---|---|---|
 | UC01 | Đăng nhập / đổi mật khẩu / cập nhật hồ sơ | Tất cả | Đăng nhập bằng username + mật khẩu, nhận JWT |
-| UC02 | Quản lý tòa, căn hộ | Admin | Thêm/sửa/xóa tòa, căn hộ; lọc theo tòa, tầng, trạng thái |
+| UC02 | Quản lý tòa nhà, căn hộ | Admin | Quản lý thông tin tòa nhà duy nhất (16 tầng × 14 căn = 224 căn), thêm/sửa/xóa căn hộ; lọc theo tầng, trạng thái |
 | UC03 | Quản lý nhân khẩu | Admin | Thêm/sửa/xóa nhân khẩu, chỉ định chủ hộ (mỗi căn 1 chủ hộ) |
 | UC04 | Quản lý tài khoản & phân quyền | Admin | Tạo tài khoản, gán role, gắn căn hộ/nhân khẩu, khóa, đặt lại mật khẩu |
 | UC05 | Cấu hình loại phí | Kế toán | Phí quản lý theo m², điện bậc thang, nước, gửi xe, phí cố định |
 | UC06 | Nhập chỉ số điện nước | Kế toán | Nhập theo kỳ, chỉ số cũ tự lấy từ kỳ trước |
 | UC07 | Tạo hóa đơn kỳ | Kế toán | Sinh hóa đơn cho mọi căn đang ở; bấm lại không tạo trùng |
 | UC08 | Xem hóa đơn | Cư dân | Xem danh sách, chi tiết từng khoản, trạng thái |
-| UC09 | Thanh toán online | Cư dân, VNPay | Chuyển sang VNPay, nhận kết quả, cập nhật hóa đơn |
-| UC10 | Xác nhận thu tiền | Kế toán | Ghi nhận tiền mặt / chuyển khoản |
+| UC09 | Thanh toán VietQR / online | Cư dân, VietQR / VNPay | Tạo mã QR VietQR (hoặc chuyển VNPay), xác nhận giao dịch, cập nhật hóa đơn |
+| UC10 | Xác nhận thu tiền | Kế toán | Ghi nhận thanh toán tiền mặt hoặc xác nhận chuyển khoản VietQR |
 | UC11 | Gửi phản ánh | Cư dân | Tiêu đề, mô tả, danh mục, ảnh; hủy khi còn mới; đánh giá sau khi xong |
 | UC12 | Phân công & xử lý phản ánh | Admin, Kỹ thuật | Giao kỹ thuật viên, cập nhật trạng thái, ghi chú |
 | UC13 | Đăng thông báo | Admin, BQT | Phạm vi: toàn chung cư / tòa / tầng / căn |
@@ -123,13 +123,15 @@ flowchart LR
 | Luồng phụ | 3a. Căn thiếu chỉ số điện/nước → bỏ khoản đó và thêm cảnh báo.<br>3b. Căn đã có hóa đơn kỳ này → bỏ qua (tính `skipped`). |
 | Hậu điều kiện | Mỗi căn đang ở có đúng 1 hóa đơn cho kỳ |
 
-### UC09 — Thanh toán online qua VNPay
+### UC09 — Thanh toán hóa đơn (VietQR & Tiền mặt / VNPay)
 | Mục | Nội dung |
 |---|---|
-| Tác nhân | Cư dân, VNPay |
+| Tác nhân | Cư dân, Kế toán, VietQR / VNPay |
 | Tiền điều kiện | Hóa đơn thuộc căn của cư dân, trạng thái `UNPAID` hoặc `OVERDUE` |
-| Luồng chính | 1. Cư dân bấm **Thanh toán**.<br>2. Hệ thống tạo `Payment` (`PENDING`, mã `txnRef` duy nhất), ký HMAC-SHA512, trả URL VNPay.<br>3. Cư dân thanh toán trên VNPay.<br>4. VNPay redirect về `/api/payments/vnpay-return`; hệ thống kiểm tra chữ ký và số tiền.<br>5. Nếu mã phản hồi `00`: `Payment` → `SUCCESS`, hóa đơn → `PAID`, gửi thông báo.<br>6. Chuyển cư dân về trang hóa đơn kèm kết quả. |
-| Ngoại lệ | Chữ ký sai hoặc số tiền lệch → `FAILED`, không đổi hóa đơn. Hóa đơn đã `PAID` → không tạo giao dịch mới. |
+| Luồng chính (VietQR) | 1. Cư dân chọn **Thanh toán VietQR** trên Web hoặc Mobile.<br>2. Hệ thống gọi `POST /api/payments/vietqr/{invoiceId}`, tạo `Payment` (`PENDING`, mã `txnRef` duy nhất) và trả về URL ảnh mã QR VietQR cùng thông tin ngân hàng, số tài khoản, số tiền, nội dung chuyển khoản.<br>3. Cư dân mở app ngân hàng quét mã QR và chuyển khoản.<br>4. Cư dân bấm xác nhận đã chuyển khoản (`POST /api/payments/vietqr/{invoiceId}/confirm`) hoặc Kế toán đối soát xác nhận (`POST /api/payments/confirm/{invoiceId}` với `method = VIETQR`).<br>5. `Payment` → `SUCCESS`, hóa đơn → `PAID`, gửi thông báo cho cư dân. |
+| Luồng phụ (Tiền mặt) | Cư dân xem hướng dẫn nộp tiền mặt tại văn phòng BQL → Kế toán thu tiền và xác nhận qua `POST /api/payments/confirm/{invoiceId}` (`method = CASH`). |
+| Luồng phụ (VNPay) | Hệ thống ký HMAC-SHA512 trả URL VNPay, đối soát chữ ký và số tiền tại `/api/payments/vnpay-return`. |
+| Ngoại lệ | Hóa đơn đã `PAID` → không tạo giao dịch mới. Chữ ký VNPay sai hoặc số tiền lệch → `FAILED`, không đổi hóa đơn. |
 
 ### UC11 + UC12 — Phản ánh & sửa chữa
 ```mermaid
@@ -260,15 +262,15 @@ Mọi bảng (trừ bảng nối) đều có `id BIGINT PK AUTO_INCREMENT`, `cre
 ```mermaid
 erDiagram
     BUILDINGS {
-        varchar code UK "A, B"
+        varchar code UK "KV"
         varchar name
-        int total_floors
+        int total_floors "16"
         varchar address
     }
     APARTMENTS {
-        varchar code UK "A-05.03"
+        varchar code UK "05.03"
         bigint building_id FK
-        int floor_number
+        int floor_number "1..16"
         decimal area "m2"
         int bedrooms
         varchar status "EMPTY | OCCUPIED"
@@ -337,7 +339,7 @@ erDiagram
     PAYMENTS {
         bigint invoice_id FK
         decimal amount
-        varchar method "VNPAY|CASH|BANK_TRANSFER|MOCK"
+        varchar method "VIETQR|CASH|VNPAY|BANK_TRANSFER|MOCK"
         varchar status "PENDING|SUCCESS|FAILED"
         varchar txn_ref UK
         varchar bank_code

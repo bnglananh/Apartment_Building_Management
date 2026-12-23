@@ -59,7 +59,7 @@
 
   <!-- ───────── Cột 2: hội thoại ───────── -->
   <section class="conv" aria-label="Hội thoại">
-    @let rm = room();
+    @if (room(); as rm) {
     <header class="conv__head">
       @if (rm.type === 'support') {
         <span class="av av--lg">{{ initials(rm.name) }}</span>
@@ -135,10 +135,14 @@
       </div>
       <p class="composer__hint kv-caption">Enter để gửi · Shift + Enter xuống dòng</p>
     </footer>
+    } @else {
+      <div class="conv__empty kv-caption">Đang tải danh sách hội thoại…</div>
+    }
   </section>
 
   <!-- ───────── Cột 3: thông tin ───────── -->
   <aside class="info" aria-label="Thông tin">
+    @if (room(); as rm) {
     @if (context(); as c) {
       <div class="info__hero">
         <span class="av av--xl">{{ initials(rm.name) }}</span>
@@ -204,6 +208,7 @@
         <kv-icon name="shield" [size]="14" />
         Tin nhắn trong nhóm được lưu 12 tháng. BQL có thể ẩn tin vi phạm nội quy cộng đồng.
       </p>
+    }
     }
   </aside>
 </div>

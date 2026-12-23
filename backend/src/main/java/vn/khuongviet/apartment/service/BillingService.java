@@ -64,14 +64,22 @@ public class BillingService {
     public MeterReadingDto recordMeterReading(MeterReadingRequest req) {
         Apartment apt = apartmentRepo.findById(req.apartmentId())
                 .orElseThrow(() -> ApiException.notFound("Không tìm thấy căn hộ"));
+        if (invoiceRepo.existsByApartmentIdAndBillingPeriod(apt.getId(), req.billingPeriod())) {
+            throw ApiException.conflict("Căn hộ đã xuất hóa đơn kỳ " + req.billingPeriod() + ", không thể sửa chỉ số");
+        }
         MeterReading mr = meterRepo
                 .findByApartmentIdAndBillingPeriodAndMeterType(apt.getId(), req.billingPeriod(), req.meterType())
                 .orElseGet(MeterReading::new);
-        int oldIdx = req.oldIndex() != null
-                ? req.oldIndex()
-                : meterRepo.findTopByApartmentIdAndMeterTypeOrderByBillingPeriodDesc(apt.getId(), req.meterType())
-                        .map(MeterReading::getNewIndex)
-                        .orElse(0);
+        int oldIdx;
+        if (req.oldIndex() != null) {
+            oldIdx = req.oldIndex();
+        } else if (mr.getId() != null) {
+            oldIdx = mr.getOldIndex();
+        } else {
+            oldIdx = meterRepo.findTopByApartmentIdAndMeterTypeOrderByBillingPeriodDesc(apt.getId(), req.meterType())
+                    .map(MeterReading::getNewIndex)
+                    .orElse(0);
+        }
         if (req.newIndex() < oldIdx) {
             throw ApiException.badRequest("Chỉ số mới không được nhỏ hơn chỉ số cũ");
         }

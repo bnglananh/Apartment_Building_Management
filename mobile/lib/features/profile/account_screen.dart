@@ -4,6 +4,7 @@ import '../../core/app_store.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
+import '../../providers/auth_provider.dart';
 import '../../widgets/page_title.dart';
 import '../../widgets/section_card.dart';
 import '../auth/login_screen.dart';
@@ -69,9 +70,12 @@ class AccountScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpace.s6),
           OutlinedButton.icon(
-            onPressed: () => Navigator.of(
-              context,
-            ).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const LoginScreen()), (_) => false),
+            onPressed: () {
+              AuthProvider.instance.logout();
+              Navigator.of(
+                context,
+              ).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const LoginScreen()), (_) => false);
+            },
             icon: const Icon(AppIcons.logout, size: 18),
             label: const Text('Đăng xuất'),
           ),

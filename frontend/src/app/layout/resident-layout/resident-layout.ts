@@ -105,14 +105,16 @@ interface ResidentNav {
       flex-shrink: 0;
     }
     .brand__name {
-      font: 600 16px/1.2 var(--kv-font-display);
+      font: 700 17px/1.2 var(--kv-font-display);
       letter-spacing: 0.14em;
       color: var(--kv-gold-light);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
     .brand__sub {
       font: 600 10px/1.2 var(--kv-font-body);
-      letter-spacing: 0.22em;
-      color: var(--kv-on-dark-subtle);
+      letter-spacing: 0.24em;
+      color: var(--kv-ivory);
+      opacity: 0.9;
     }
     .nav {
       display: flex;
@@ -181,8 +183,20 @@ interface ResidentNav {
       width: 38px;
       height: 38px;
       border-radius: var(--kv-radius-control);
-      color: var(--kv-sidebar-text);
-      &:hover { background: rgba(255, 255, 255, 0.08); color: var(--kv-ivory); }
+      color: var(--kv-ivory);
+      transition: background var(--kv-dur-fast) var(--kv-ease), color var(--kv-dur-fast) var(--kv-ease);
+
+      ::ng-deep .ant-badge {
+        color: var(--kv-ivory);
+        display: inline-flex;
+      }
+      kv-icon {
+        color: var(--kv-ivory);
+      }
+      &:hover {
+        background: rgba(255, 255, 255, 0.12);
+        kv-icon { color: var(--kv-gold-light); }
+      }
     }
     .me {
       display: inline-flex;

@@ -41,5 +41,5 @@ public class GuestController {
     public GuestDto checkOut(@PathVariable Long id) { return guestService.checkOut(id); }
 
     @PutMapping("/{id}/cancel")
-    public GuestDto cancel(@PathVariable Long id) { return guestService.cancel(id); }
+    public GuestDto cancel(@PathVariable Long id) { return guestService.cancel(id, currentUserService.requireUser()); }
 }

@@ -48,7 +48,7 @@ abstract final class AppStore {
   );
   static final votes = ValueNotifier<Map<String, int>>({});
   static final totalBallots = ValueNotifier<int>(0);
-  static int totalApartments = 1;
+  static int totalApartments = 224;
   static final myBallot = ValueNotifier<Set<String>?>(null);
 
   static final notifications = ValueNotifier<List<UserNotification>>([]);
@@ -57,6 +57,7 @@ abstract final class AppStore {
   static int? _activeCampaignId;
   static int? _activeElectionId;
   static final _requestIds = <String, int>{};
+  static final _invoiceIds = <String, int>{};
   static final _bookingIds = <String, int>{};
   static final _surveyOptionIds = <String, Map<String, int>>{};
   static final _unsubs = <void Function()>[];
@@ -72,6 +73,7 @@ abstract final class AppStore {
     _activeCampaignId = null;
     _activeElectionId = null;
     _requestIds.clear();
+    _invoiceIds.clear();
     _bookingIds.clear();
     invoices = [];
     announcements = [];
@@ -180,10 +182,12 @@ abstract final class AppStore {
 
   static Future<void> loadInvoices() async {
     final data = await ApiClient.instance.get('/invoices/my') as List;
+    _invoiceIds.clear();
     invoices = data.map((raw) {
       final m = raw as Map<String, dynamic>;
       final id = (m['id'] as num).toInt();
       final code = 'HD-${id.toString().padLeft(4, '0')}';
+      _invoiceIds[code] = id;
       final parts = '${m['billingPeriod']}'.split('-');
       final period = DateTime(
         int.tryParse(parts[0]) ?? DateTime.now().year,
@@ -325,18 +329,22 @@ abstract final class AppStore {
 
     for (final r in rooms) {
       final msgs = await ApiClient.instance.get('/chat/rooms/${r.id}/messages') as List;
-      messages[r.id] = ValueNotifier<List<ChatMessage>>(
-        msgs.map((raw) {
-          final m = raw as Map<String, dynamic>;
-          return ChatMessage(
-            sender: m['senderName'] as String? ?? '',
-            content: m['content'] as String? ?? '',
-            at: _parseDate(m['createdAt']) ?? DateTime.now(),
-            mine: (m['senderName'] as String?) == profile.fullName,
-            fromBoard: m['fromBoardOrAdmin'] == true,
-          );
-        }).toList(),
-      );
+      final parsed = msgs.map((raw) {
+        final m = raw as Map<String, dynamic>;
+        return ChatMessage(
+          sender: m['senderName'] as String? ?? '',
+          content: m['content'] as String? ?? '',
+          at: _parseDate(m['createdAt']) ?? DateTime.now(),
+          mine: (m['senderName'] as String?) == profile.fullName,
+          fromBoard: m['fromBoardOrAdmin'] == true,
+        );
+      }).toList();
+      final existing = messages[r.id];
+      if (existing != null) {
+        existing.value = parsed;
+      } else {
+        messages[r.id] = ValueNotifier<List<ChatMessage>>(parsed);
+      }
     }
   }
 
@@ -521,18 +529,47 @@ abstract final class AppStore {
 
   // ── MUTATIONS (GỌI API THẬT) ──
 
+  static Future<Map<String, dynamic>> createVietQr(String invoiceCode) async {
+    final id = _invoiceIds[invoiceCode];
+    if (id == null) throw Exception('Không tìm thấy mã hóa đơn');
+    final res = await ApiClient.instance.post('/payments/vietqr/$id', {});
+    return Map<String, dynamic>.from(res as Map);
+  }
+
+  static Future<void> confirmVietQr(String invoiceCode) async {
+    final id = _invoiceIds[invoiceCode];
+    if (id == null) return;
+    await ApiClient.instance.post('/payments/vietqr/$id/confirm', {});
+    await loadInvoices();
+  }
+
   static void addRequest({
     required String title,
     required String description,
     required RequestCategory category,
     required List<String> imagePaths,
   }) {
-    ApiClient.instance.post('/requests', {
-      'title': title,
-      'description': description,
-      'category': category.label,
-      'images': imagePaths,
-    }).then((_) => loadRequests());
+    () async {
+      final uploadedUrls = <String>[];
+      for (final path in imagePaths) {
+        if (path.startsWith('/uploads/') || path.startsWith('http')) {
+          uploadedUrls.add(path);
+        } else {
+          try {
+            uploadedUrls.add(await ApiClient.instance.uploadFile(path));
+          } catch (_) {
+            // bỏ qua ảnh lỗi upload
+          }
+        }
+      }
+      await ApiClient.instance.post('/requests', {
+        'title': title,
+        'description': description,
+        'category': category.label,
+        'images': uploadedUrls,
+      });
+      await loadRequests();
+    }();
   }
 
   static void updateRequest(MaintenanceRequest updated) {
@@ -678,7 +715,7 @@ abstract final class AppStore {
               'fullName': m.fullName,
               'dateOfBirth':
                   '${m.birthDate.year}-${m.birthDate.month.toString().padLeft(2, '0')}-${m.birthDate.day.toString().padLeft(2, '0')}',
-              'gender': 'Nam',
+              'gender': null,
               'idNumber': m.idNumber,
               'relation': m.relation.label,
               'householdHead': m.relation == Relation.owner,

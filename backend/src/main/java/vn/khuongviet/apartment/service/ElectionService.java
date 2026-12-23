@@ -77,12 +77,18 @@ public class ElectionService {
 
     public ElectionDto removeCandidate(Long electionId, Long candidateId, User actor) {
         Election e = electionRepo.findById(electionId).orElseThrow(() -> ApiException.notFound("Không tìm thấy cuộc bầu cử"));
+        if (e.getStatus() != ElectionStatus.DRAFT) {
+            throw ApiException.badRequest("Chỉ được xóa ứng viên khi cuộc bầu ở trạng thái Nháp");
+        }
         e.getCandidates().removeIf(c -> c.getId().equals(candidateId));
         return toDto(electionRepo.save(e), actor);
     }
 
     public ElectionDto openElection(Long electionId, User actor) {
         Election e = electionRepo.findById(electionId).orElseThrow(() -> ApiException.notFound("Không tìm thấy cuộc bầu cử"));
+        if (e.getStatus() != ElectionStatus.DRAFT) {
+            throw ApiException.badRequest("Chỉ được mở cuộc bầu cử ở trạng thái Nháp");
+        }
         if (e.getCandidates().size() < e.getSeats()) {
             throw ApiException.badRequest("Cần ít nhất " + e.getSeats() + " ứng viên để mở cuộc bầu cử");
         }
@@ -130,6 +136,9 @@ public class ElectionService {
     public ElectionDto closeElection(Long electionId, User actor) {
         Election e = electionRepo.findById(electionId).orElseThrow(() -> ApiException.notFound("Không tìm thấy cuộc bầu cử"));
         if (e.getStatus() == ElectionStatus.CLOSED) return toDto(e, actor);
+        if (e.getStatus() != ElectionStatus.OPEN) {
+            throw ApiException.badRequest("Chỉ được đóng cuộc bầu cử đang mở bỏ phiếu");
+        }
         e.setStatus(ElectionStatus.CLOSED);
 
         Map<Long, Long> counts = countVotes(e);
@@ -156,6 +165,8 @@ public class ElectionService {
             }
         }
         e = electionRepo.save(e);
+        long totalBallots = ballotRepo.countByElectionId(electionId);
+        messaging.convertAndSend("/topic/elections/" + electionId, new ElectionLiveUpdate(electionId, totalBallots, counts));
         notificationService.notifyAllResidents("Đã có kết quả bầu cử: " + e.getTitle(),
                 "Ban quản trị nhiệm kỳ mới đã được xác định. Xem chi tiết tại mục Bầu cử.", "ELECTION", e.getId());
         return toDto(e, actor);

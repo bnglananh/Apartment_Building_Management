@@ -21,6 +21,7 @@ public class DeclarationService {
     private final DeclarationCampaignRepository campaignRepo;
     private final DeclarationSubmissionRepository submissionRepo;
     private final ResidentRepository residentRepo;
+    private final UserRepository userRepo;
     private final CurrentUserService currentUserService;
     private final NotificationService notificationService;
     private final ObjectMapper objectMapper;
@@ -28,12 +29,14 @@ public class DeclarationService {
     public DeclarationService(DeclarationCampaignRepository campaignRepo,
                               DeclarationSubmissionRepository submissionRepo,
                               ResidentRepository residentRepo,
+                              UserRepository userRepo,
                               CurrentUserService currentUserService,
                               NotificationService notificationService,
                               ObjectMapper objectMapper) {
         this.campaignRepo = campaignRepo;
         this.submissionRepo = submissionRepo;
         this.residentRepo = residentRepo;
+        this.userRepo = userRepo;
         this.currentUserService = currentUserService;
         this.notificationService = notificationService;
         this.objectMapper = objectMapper;
@@ -67,11 +70,21 @@ public class DeclarationService {
         if (today.isBefore(c.getStartDate()) || today.isAfter(c.getEndDate())) {
             throw ApiException.badRequest("Đợt kê khai không trong thời gian nhận hồ sơ");
         }
+        if (req.members() == null || req.members().isEmpty()) {
+            throw ApiException.badRequest("Danh sách nhân khẩu kê khai không được trống");
+        }
+        long headCount = req.members().stream().filter(DeclarationMemberPayload::householdHead).count();
+        if (headCount != 1) {
+            throw ApiException.badRequest("Mỗi căn hộ phải có đúng 1 chủ hộ");
+        }
         try {
             String json = objectMapper.writeValueAsString(req.members());
             DeclarationSubmission sub = submissionRepo
                     .findByCampaignIdAndApartmentId(campaignId, user.getApartment().getId())
                     .orElseGet(DeclarationSubmission::new);
+            if (sub.getId() != null && sub.getStatus() == DeclarationStatus.APPROVED) {
+                throw ApiException.conflict("Hồ sơ kê khai kỳ này đã được duyệt, không thể nộp đè");
+            }
             sub.setCampaign(c);
             sub.setApartment(user.getApartment());
             sub.setSubmittedBy(user);
@@ -115,6 +128,9 @@ public class DeclarationService {
     public DeclarationSubmissionDto review(Long submissionId, ReviewDeclarationRequest req, User admin) {
         DeclarationSubmission sub = submissionRepo.findById(submissionId)
                 .orElseThrow(() -> ApiException.notFound("Không tìm thấy bản kê khai"));
+        if (sub.getStatus() != DeclarationStatus.SUBMITTED) {
+            throw ApiException.conflict("Chỉ được duyệt hồ sơ đang ở trạng thái Chờ duyệt");
+        }
         sub.setReviewedBy(admin);
         sub.setReviewedAt(LocalDateTime.now());
         sub.setReviewNote(req.reviewNote());
@@ -135,6 +151,9 @@ public class DeclarationService {
     private void applyMembersToApartment(Apartment apt, String payloadJson) {
         try {
             List<DeclarationMemberPayload> incoming = objectMapper.readValue(payloadJson, new TypeReference<>() {});
+            if (incoming == null || incoming.isEmpty() || incoming.stream().filter(DeclarationMemberPayload::householdHead).count() != 1) {
+                throw ApiException.badRequest("Danh sách kê khai phải có ít nhất 1 nhân khẩu và đúng 1 chủ hộ");
+            }
             List<Resident> existing = residentRepo.findByApartmentId(apt.getId());
             Map<Long, Resident> existingMap = existing.stream().collect(Collectors.toMap(Resident::getId, r -> r));
             Set<Long> keptIds = new HashSet<>();
@@ -145,7 +164,11 @@ public class DeclarationService {
                 r.setApartment(apt);
                 r.setFullName(m.fullName());
                 r.setDateOfBirth(m.dateOfBirth());
-                r.setGender(m.gender());
+                if (m.gender() != null && !m.gender().isBlank()) {
+                    r.setGender(m.gender());
+                } else if (r.getGender() == null) {
+                    r.setGender("Khác");
+                }
                 r.setIdNumber(m.idNumber());
                 r.setPhone(m.phone());
                 r.setEmail(m.email());
@@ -155,6 +178,10 @@ public class DeclarationService {
             }
             for (Resident old : existing) {
                 if (!keptIds.contains(old.getId())) {
+                    userRepo.findByResidentId(old.getId()).ifPresent(linkedUser -> {
+                        linkedUser.setResident(null);
+                        userRepo.save(linkedUser);
+                    });
                     residentRepo.delete(old);
                 }
             }

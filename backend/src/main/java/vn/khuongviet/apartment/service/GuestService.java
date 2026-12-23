@@ -6,6 +6,7 @@ import vn.khuongviet.apartment.common.ApiException;
 import vn.khuongviet.apartment.domain.Guest;
 import vn.khuongviet.apartment.domain.User;
 import vn.khuongviet.apartment.domain.enums.GuestStatus;
+import vn.khuongviet.apartment.domain.enums.RoleName;
 import vn.khuongviet.apartment.dto.ServiceDtos.*;
 import vn.khuongviet.apartment.repository.GuestRepository;
 
@@ -49,6 +50,9 @@ public class GuestService {
 
     public GuestDto checkIn(Long id) {
         Guest g = guestRepo.findById(id).orElseThrow(() -> ApiException.notFound("Không tìm thấy khách"));
+        if (g.getStatus() != GuestStatus.REGISTERED) {
+            throw ApiException.badRequest("Chỉ được check-in khách ở trạng thái Đã đăng ký");
+        }
         g.setStatus(GuestStatus.CHECKED_IN);
         g.setCheckInAt(LocalDateTime.now());
         return toDto(guestRepo.save(g));
@@ -56,13 +60,23 @@ public class GuestService {
 
     public GuestDto checkOut(Long id) {
         Guest g = guestRepo.findById(id).orElseThrow(() -> ApiException.notFound("Không tìm thấy khách"));
+        if (g.getStatus() != GuestStatus.CHECKED_IN) {
+            throw ApiException.badRequest("Chỉ được check-out khách đang ở trong tòa nhà");
+        }
         g.setStatus(GuestStatus.CHECKED_OUT);
         g.setCheckOutAt(LocalDateTime.now());
         return toDto(guestRepo.save(g));
     }
 
-    public GuestDto cancel(Long id) {
+    public GuestDto cancel(Long id, User user) {
         Guest g = guestRepo.findById(id).orElseThrow(() -> ApiException.notFound("Không tìm thấy khách"));
+        boolean isStaff = user.getRoles().contains(RoleName.ADMIN) || user.getRoles().contains(RoleName.SECURITY);
+        if (!isStaff && (user.getApartment() == null || !user.getApartment().getId().equals(g.getApartment().getId()))) {
+            throw ApiException.forbidden("Không có quyền hủy đăng ký khách của căn hộ khác");
+        }
+        if (g.getStatus() != GuestStatus.REGISTERED) {
+            throw ApiException.badRequest("Chỉ được hủy khi khách chưa check-in");
+        }
         g.setStatus(GuestStatus.CANCELLED);
         return toDto(guestRepo.save(g));
     }

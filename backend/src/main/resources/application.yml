@@ -32,3 +32,8 @@ app:
     hash-secret: ${VNPAY_HASH_SECRET:DEMOSECRETKEY1234567890ABCDEF}
     pay-url: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
     return-url: ${VNPAY_RETURN_URL:http://localhost:8080/api/payments/vnpay-return}
+  vietqr:
+    bank-bin: ${VIETQR_BANK_BIN:970436}
+    bank-name: ${VIETQR_BANK_NAME:Vietcombank}
+    account-number: ${VIETQR_ACCOUNT_NUMBER:1028394810}
+    account-name: ${VIETQR_ACCOUNT_NAME:BAN QUAN LY CHUNG CU KHUONG VIET}

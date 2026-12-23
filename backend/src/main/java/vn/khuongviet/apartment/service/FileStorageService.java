@@ -8,10 +8,12 @@ import vn.khuongviet.apartment.config.AppProperties;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class FileStorageService {
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(".jpg", ".jpeg", ".png", ".webp", ".gif", ".pdf");
     private final Path root;
 
     public FileStorageService(AppProperties props) {
@@ -22,10 +24,17 @@ public class FileStorageService {
         if (file == null || file.isEmpty()) throw ApiException.badRequest("File rỗng");
         try {
             Files.createDirectories(root);
-            String orig = file.getOriginalFilename() != null ? file.getOriginalFilename() : "file";
-            String ext = orig.contains(".") ? orig.substring(orig.lastIndexOf('.')) : "";
+            String orig = file.getOriginalFilename() != null ? file.getOriginalFilename() : "";
+            String ext = orig.contains(".") ? orig.substring(orig.lastIndexOf('.')).toLowerCase().trim() : "";
+            if (!ALLOWED_EXTENSIONS.contains(ext)) {
+                throw ApiException.badRequest("Chỉ hỗ trợ tải lên ảnh (JPG, PNG, WEBP, GIF) hoặc PDF");
+            }
             String name = UUID.randomUUID() + ext;
-            file.transferTo(root.resolve(name));
+            Path target = root.resolve(name).normalize();
+            if (!target.startsWith(root)) {
+                throw ApiException.badRequest("Đường dẫn file không hợp lệ");
+            }
+            file.transferTo(target);
             return "/uploads/" + name;
         } catch (IOException e) {
             throw new IllegalStateException("Không thể lưu file", e);

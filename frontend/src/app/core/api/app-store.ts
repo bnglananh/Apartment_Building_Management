@@ -219,12 +219,17 @@ export class AppStore {
 
     const periodStr = `${this.currentPeriod.getFullYear()}-${String(this.currentPeriod.getMonth() + 1).padStart(2, '0')}`;
 
+    // Pha 1: tải dữ liệu nền (tòa nhà, căn hộ, nhân khẩu, tài khoản, loại phí) để tránh race condition
     await Promise.allSettled([
       this.loadBuildings(),
       this.loadApartments(),
       this.loadResidents(isStaff),
       isAdmin ? this.loadUsers() : Promise.resolve(),
       this.loadFeeTypes(),
+    ]);
+
+    // Pha 2: tải các phân hệ phụ thuộc vào apartments/residents/buildingIds
+    await Promise.allSettled([
       isStaff ? this.loadReadings(periodStr) : Promise.resolve(),
       this.loadInvoices(isStaff),
       this.loadRequests(isStaff),
@@ -905,13 +910,34 @@ export class AppStore {
     return res;
   }
 
-  setInvoiceStatus(code: string, status: Invoice['status']) {
+  async createVietQr(code: string): Promise<{
+    txnRef: string;
+    qrImageUrl: string;
+    bankName: string;
+    accountNumber: string;
+    accountName: string;
+    amount: number;
+    transferContent: string;
+  }> {
+    const id = this.invoiceIds.get(code);
+    if (!id) throw new Error('Không tìm thấy mã hóa đơn');
+    return await firstValueFrom(this.api.post(`/payments/vietqr/${id}`, {}));
+  }
+
+  async confirmVietQr(code: string) {
+    const id = this.invoiceIds.get(code);
+    if (!id) return;
+    await firstValueFrom(this.api.post(`/payments/vietqr/${id}/confirm`, {}));
+    await this.loadInvoices(false);
+  }
+
+  setInvoiceStatus(code: string, status: Invoice['status'], method: 'CASH' | 'VIETQR' = 'CASH') {
     const id = this.invoiceIds.get(code);
     if (!id || status !== 'paid') return;
     const isStaff = this.auth.currentUser()?.role !== 'RESIDENT';
     const call = isStaff
-      ? this.api.post(`/payments/confirm/${id}`, { method: 'CASH' })
-      : this.api.post(`/payments/mock/${id}`, {});
+      ? this.api.post(`/payments/confirm/${id}`, { method })
+      : this.api.post(`/payments/vietqr/${id}/confirm`, {});
     void firstValueFrom(call).then(() => this.loadInvoices(isStaff));
   }
 
@@ -928,6 +954,20 @@ export class AppStore {
     if (patch.status === 'cancelled' && !isStaff) {
       void firstValueFrom(this.api.put(`/requests/${id}/cancel`, {})).then(() => this.loadRequests(false));
       return;
+    }
+    if (patch.assignee) {
+      const tech = this.userAccounts().find((u) => u.fullName === patch.assignee);
+      if (tech) {
+        void firstValueFrom(this.api.put(`/requests/${id}/assign`, { assigneeId: Number(tech.id) })).then(() => {
+          if (patch.status && patch.status !== 'assigned') {
+            return firstValueFrom(
+              this.api.put(`/requests/${id}/status`, { status: toBackendRequestStatus(patch.status), staffNote: note }),
+            ).then(() => this.loadRequests(isStaff));
+          }
+          return this.loadRequests(isStaff);
+        });
+        return;
+      }
     }
     if (patch.status) {
       void firstValueFrom(
@@ -1099,11 +1139,12 @@ export class AppStore {
 
   submitDeclaration(members: Member[], contactPhone: string, note: string) {
     if (!this.activeCampaignId) return;
+    const genderById = new Map(this.residentRecords().map((r) => [r.id, r.gender]));
     const payload = members.map((m) => ({
       id: /^\d+$/.test(m.id) ? Number(m.id) : null,
       fullName: m.fullName,
       dateOfBirth: m.birthDate.toISOString().slice(0, 10),
-      gender: 'Nam',
+      gender: genderById.get(m.id) ?? null,
       idNumber: m.idNumber ?? null,
       relation: m.relation,
       householdHead: m.relation === 'owner',

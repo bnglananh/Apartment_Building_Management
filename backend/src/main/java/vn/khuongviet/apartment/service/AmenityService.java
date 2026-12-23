@@ -7,11 +7,13 @@ import vn.khuongviet.apartment.domain.Amenity;
 import vn.khuongviet.apartment.domain.AmenityBooking;
 import vn.khuongviet.apartment.domain.User;
 import vn.khuongviet.apartment.domain.enums.BookingStatus;
+import vn.khuongviet.apartment.domain.enums.RoleName;
 import vn.khuongviet.apartment.dto.ServiceDtos.*;
 import vn.khuongviet.apartment.repository.AmenityBookingRepository;
 import vn.khuongviet.apartment.repository.AmenityRepository;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -63,12 +65,15 @@ public class AmenityService {
         if (user.getApartment() == null) throw ApiException.badRequest("Tài khoản chưa gắn căn hộ");
         Amenity a = amenityRepo.findById(req.amenityId()).orElseThrow(() -> ApiException.notFound("Không tìm thấy tiện ích"));
         if (!a.isActive()) throw ApiException.badRequest("Tiện ích hiện tạm đóng");
+        if (req.bookingDate().isBefore(LocalDate.now())) {
+            throw ApiException.badRequest("Không thể đặt tiện ích cho ngày trong quá khứ");
+        }
         if (!req.startTime().isBefore(req.endTime())) throw ApiException.badRequest("Giờ kết thúc phải sau giờ bắt đầu");
         if (req.startTime().isBefore(a.getOpenTime()) || req.endTime().isAfter(a.getCloseTime())) {
             throw ApiException.badRequest("Khung giờ ngoài thời gian hoạt động của tiện ích");
         }
-        long hours = Duration.between(req.startTime(), req.endTime()).toHours();
-        if (hours > a.getMaxHoursPerBooking()) {
+        long minutes = Duration.between(req.startTime(), req.endTime()).toMinutes();
+        if (minutes > a.getMaxHoursPerBooking() * 60L) {
             throw ApiException.badRequest("Tối đa " + a.getMaxHoursPerBooking() + " giờ mỗi lượt đặt");
         }
         if (bookingRepo.existsConflict(a.getId(), req.bookingDate(), req.startTime(), req.endTime())) {
@@ -86,8 +91,15 @@ public class AmenityService {
         return toBookingDto(bookingRepo.save(b));
     }
 
-    public BookingDto cancelBooking(Long id) {
+    public BookingDto cancelBooking(Long id, User user) {
         AmenityBooking b = bookingRepo.findById(id).orElseThrow(() -> ApiException.notFound("Không tìm thấy lịch đặt"));
+        boolean isStaff = user.getRoles().contains(RoleName.ADMIN) || user.getRoles().contains(RoleName.SECURITY);
+        if (!isStaff && (user.getApartment() == null || !user.getApartment().getId().equals(b.getApartment().getId()))) {
+            throw ApiException.forbidden("Không có quyền hủy lịch đặt của căn hộ khác");
+        }
+        if (b.getStatus() != BookingStatus.CONFIRMED) {
+            throw ApiException.badRequest("Lịch đặt này đã được hủy trước đó");
+        }
         b.setStatus(BookingStatus.CANCELLED);
         return toBookingDto(bookingRepo.save(b));
     }

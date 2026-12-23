@@ -43,9 +43,9 @@ import { DateTimePipeKv } from '../../../shared/pipes/format.pipes';
 
             <div class="msgs">
               @for (m of roomMessages(); track m.id) {
-                <div class="msg" [class.mine]="!m.mine">
+                <div class="msg" [class.mine]="isOwnMessage(m.sender)">
                   <div class="msg__meta">
-                    <strong>{{ m.mine ? 'Ban quản lý' : m.sender }}</strong>
+                    <strong>{{ m.sender }}</strong>
                     @if (m.mine) { <span class="bqt">BQT</span> }
                     <span class="kv-caption kv-num">{{ m.at | kvDateTime }}</span>
                   </div>
@@ -141,32 +141,28 @@ export class ResidentChat {
   private readonly store = inject(AppStore);
   private readonly auth = inject(AuthService);
 
-  protected readonly rooms = computed(() => this.store.chatRooms().slice(0, 4));
-  protected readonly activeId = signal(this.rooms()[0]?.id ?? '');
+  protected readonly rooms = computed(() => this.store.chatRooms());
+  private readonly selectedId = signal('');
+  protected readonly activeId = computed(() => this.selectedId() || this.rooms()[0]?.id || '');
   protected readonly activeRoom = computed(() => this.rooms().find((r) => r.id === this.activeId()));
   protected readonly roomMessages = computed(() => this.store.messages().filter((m) => m.roomId === this.activeId()));
   protected draft = '';
 
+  protected isOwnMessage(sender: string): boolean {
+    const me = this.auth.currentUser()?.fullName?.trim().toLowerCase();
+    return Boolean(me && sender.trim().toLowerCase() === me);
+  }
+
   protected selectRoom(id: string) {
-    this.activeId.set(id);
+    this.selectedId.set(id);
     this.store.markRoomRead(id);
   }
 
   protected send() {
     const content = this.draft.trim();
-    if (!content || !this.activeId()) return;
-    this.store.messages.update((list) => [
-      ...list,
-      {
-        id: `m${Date.now()}`,
-        roomId: this.activeId(),
-        sender: this.auth.currentUser()?.fullName || 'Nguyễn Văn Minh',
-        apartment: this.auth.currentUser()?.apartment || 'A-05.03',
-        content,
-        at: new Date(),
-        mine: false,
-      },
-    ]);
+    const roomId = this.activeId();
+    if (!content || !roomId) return;
+    this.store.sendMessage(roomId, content);
     this.draft = '';
   }
 }

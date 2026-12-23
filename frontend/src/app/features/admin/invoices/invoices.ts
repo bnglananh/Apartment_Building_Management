@@ -4,7 +4,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDrawerModule } from 'ng-zorro-antd/drawer';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
+import { NzModalModule, NzModalRef, NzModalService } from 'ng-zorro-antd/modal';
 import { NzRadioModule } from 'ng-zorro-antd/radio';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTableModule } from 'ng-zorro-antd/table';
@@ -149,16 +149,36 @@ export class Invoices {
   }
 
   protected markPaid(i: Invoice) {
-    this.modal.confirm({
-      nzTitle: `Ghi nhận thanh toán ${i.code}?`,
-      nzContent: `Căn ${i.apartment} · ${Fmt.vnd(i.total)} · thu tiền mặt tại quầy.`,
-      nzOkText: 'Ghi nhận',
-      nzCancelText: 'Hủy',
-      nzOnOk: () => {
-        this.store.setInvoiceStatus(i.code, 'paid');
-        this.toggle(i.code, false);
-        this.message.success(`Đã ghi nhận thanh toán hóa đơn ${i.code}.`);
-      },
+    const ref: NzModalRef = this.modal.create({
+      nzTitle: `Ghi nhận thanh toán ${i.code}`,
+      nzContent: `Căn ${i.apartment} · ${Fmt.vnd(i.total)}. Chọn hình thức thu tiền để xác nhận đã thanh toán:`,
+      nzFooter: [
+        {
+          label: 'Đóng',
+          onClick: (): void => {
+            ref.destroy();
+          },
+        },
+        {
+          label: 'Đã nhận VietQR',
+          onClick: (): void => {
+            this.store.setInvoiceStatus(i.code, 'paid', 'VIETQR');
+            this.toggle(i.code, false);
+            this.message.success(`Đã ghi nhận chuyển khoản VietQR hóa đơn ${i.code}.`);
+            ref.destroy();
+          },
+        },
+        {
+          label: 'Thu tiền mặt',
+          type: 'primary',
+          onClick: (): void => {
+            this.store.setInvoiceStatus(i.code, 'paid', 'CASH');
+            this.toggle(i.code, false);
+            this.message.success(`Đã ghi nhận thu tiền mặt hóa đơn ${i.code}.`);
+            ref.destroy();
+          },
+        },
+      ],
     });
   }
 

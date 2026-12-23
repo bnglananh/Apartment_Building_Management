@@ -29,16 +29,17 @@
 }
 
 .logo {
-  font: 600 44px/1.1 var(--kv-font-display);
+  font: 700 44px/1.1 var(--kv-font-display);
   letter-spacing: 0.14em;
   color: var(--kv-gold-light);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 .logo-sub {
   margin-top: var(--kv-space-2);
   font: 600 13px/1 var(--kv-font-body);
   letter-spacing: 0.32em;
-  color: var(--kv-sidebar-text);
+  color: var(--kv-ivory);
 }
 
 .rule {

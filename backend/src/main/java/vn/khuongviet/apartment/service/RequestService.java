@@ -57,6 +57,9 @@ public class RequestService {
 
     public MaintenanceRequestDto assign(Long id, Long assigneeId) {
         MaintenanceRequest r = requestRepo.findById(id).orElseThrow(() -> ApiException.notFound("Không tìm thấy phản ánh"));
+        if (r.getStatus() == RequestStatus.DONE || r.getStatus() == RequestStatus.CANCELLED) {
+            throw ApiException.badRequest("Không thể phân công phản ánh đã hoàn thành hoặc đã hủy");
+        }
         User tech = userRepo.findById(assigneeId).orElseThrow(() -> ApiException.notFound("Không tìm thấy kỹ thuật viên"));
         r.setAssignee(tech);
         r.setStatus(RequestStatus.ASSIGNED);
@@ -68,6 +71,9 @@ public class RequestService {
 
     public MaintenanceRequestDto updateStatus(Long id, UpdateRequestStatusDto dto, User actor) {
         MaintenanceRequest r = requestRepo.findById(id).orElseThrow(() -> ApiException.notFound("Không tìm thấy phản ánh"));
+        if (r.getStatus() == RequestStatus.CANCELLED) {
+            throw ApiException.badRequest("Không thể cập nhật phản ánh đã hủy");
+        }
         if (actor.getRoles().contains(RoleName.TECHNICIAN) && !actor.getRoles().contains(RoleName.ADMIN)) {
             if (r.getAssignee() == null || !r.getAssignee().getId().equals(actor.getId())) {
                 throw ApiException.forbidden("Bạn chỉ được cập nhật phản ánh được giao cho mình");
@@ -96,6 +102,9 @@ public class RequestService {
 
     public MaintenanceRequestDto rate(Long id, RateRequestDto dto, User user) {
         MaintenanceRequest r = requestRepo.findById(id).orElseThrow(() -> ApiException.notFound("Không tìm thấy phản ánh"));
+        if (user.getApartment() == null || !r.getApartment().getId().equals(user.getApartment().getId())) {
+            throw ApiException.forbidden("Không có quyền đánh giá phản ánh của căn hộ khác");
+        }
         if (r.getStatus() != RequestStatus.DONE) throw ApiException.badRequest("Chỉ đánh giá phản ánh đã hoàn thành");
         if (dto.rating() < 1 || dto.rating() > 5) throw ApiException.badRequest("Đánh giá từ 1 đến 5 sao");
         r.setRating(dto.rating());

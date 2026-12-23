@@ -38,7 +38,18 @@ public class PaymentController {
         return ResponseEntity.status(302).location(URI.create(redirect)).build();
     }
 
+    @PostMapping("/vietqr/{invoiceId}")
+    public VietQrResponse createVietQr(@PathVariable Long invoiceId) {
+        return paymentService.createVietQrPayment(invoiceId, currentUserService.requireUser());
+    }
+
+    @PostMapping("/vietqr/{invoiceId}/confirm")
+    public PaymentDto confirmVietQr(@PathVariable Long invoiceId) {
+        return paymentService.confirmVietQrByResident(invoiceId, currentUserService.requireUser());
+    }
+
     @PostMapping("/mock/{invoiceId}")
+    @PreAuthorize("hasAnyRole('ADMIN','ACCOUNTANT')")
     public PaymentDto mockPay(@PathVariable Long invoiceId) {
         return paymentService.mockPay(invoiceId, currentUserService.requireUser());
     }

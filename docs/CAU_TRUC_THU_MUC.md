@@ -16,7 +16,7 @@ khuong-viet/
 
 | Thư mục | Vai trò | Chạy bằng |
 |---|---|---|
-| `backend/` | REST API, WebSocket (STOMP), xác thực JWT, thanh toán VNPay, job định kỳ | `mvn spring-boot:run` (cổng 8080) |
+| `backend/` | REST API, WebSocket (STOMP), xác thực JWT, thanh toán VietQR / Tiền mặt / VNPay, job định kỳ | `mvn spring-boot:run` (cổng 8080) |
 | `frontend/` | Một app Angular, phân luồng theo vai trò sau khi đăng nhập | `npm start` (cổng 4200) |
 | `mobile/` | App cư dân, gọi chung API với web cư dân | `flutter run` |
 | `agents/` | Quy ước code, prompt và checklist để AI agent làm việc nhất quán từng phần | — |
@@ -81,7 +81,7 @@ backend/
     │   │   │   ├── AuthService, CurrentUserService
     │   │   │   ├── PropertyService             # Tòa / căn / nhân khẩu / tài khoản
     │   │   │   ├── BillingService              # Chỉ số, tạo hóa đơn, tính bậc thang điện
-    │   │   │   ├── PaymentService              # VNPay, xác nhận tiền mặt, thanh toán giả lập
+    │   │   │   ├── PaymentService              # VietQR, xác nhận tiền mặt, VNPay, thanh toán giả lập
     │   │   │   ├── RequestService              # Phản ánh & sửa chữa
     │   │   │   ├── AnnouncementService, NotificationService
     │   │   │   ├── VehicleService, GuestService, AmenityService
@@ -95,11 +95,12 @@ backend/
     │   │   │   └── ChatSocketController        # @MessageMapping("/chat/{roomId}")
     │   │   │
     │   │   └── seed/
-    │   │       └── DataSeeder.java             # Dữ liệu mẫu: 2 tòa, căn hộ, tài khoản demo
+    │   │       └── DataSeeder.java             # Dữ liệu mẫu: 1 tòa duy nhất (16 tầng × 14 căn = 224 căn), tài khoản mẫu
     │   │
     │   └── resources/
-    │       ├── application.yml                 # Cấu hình MySQL (mặc định)
-    │       └── application-dev.yml             # Profile dev: H2 in-memory
+    │       ├── application.yml                 # Cấu hình chung (profiles.default: dev, VietQR, VNPay, JWT)
+    │       ├── application-dev.yml             # Profile dev (mặc định): H2 in-memory chạy nhanh không cần MySQL
+    │       └── application-mysql.yml           # Profile mysql: kết nối MySQL 8 (docker-compose)
     └── test/java/vn/khuongviet/apartment/      # Unit test service (BillingService, ElectionService...)
 ```
 
@@ -127,12 +128,14 @@ frontend/
         ├── app.routes.ts            # /login, /admin/**, /resident/**
         │
         ├── core/                    # Singleton, không có giao diện
+        │   ├── format.ts            # Định dạng tiền VND, ngày giờ, kỳ
         │   ├── auth/
-        │   │   ├── auth.service.ts          # Đăng nhập, lưu token, signal currentUser
+        │   │   ├── auth.service.ts          # Đăng nhập thật qua /api/auth/login, lưu token, signal currentUser
         │   │   ├── auth.interceptor.ts      # Gắn Bearer token, bắt lỗi 401
         │   │   └── role.guard.ts            # Chặn route theo role
         │   ├── api/
-        │   │   ├── api.service.ts           # Wrapper HttpClient
+        │   │   ├── api.service.ts           # Wrapper HttpClient gọi REST API
+        │   │   ├── app-store.ts             # Store quản lý state toàn cục nối trực tiếp Backend API & STOMP
         │   │   └── models.ts                # Interface TypeScript khớp DTO backend
         │   └── realtime/
         │       └── stomp.service.ts         # Kết nối /ws, subscribe/publish
@@ -168,29 +171,31 @@ frontend/
 
 ## 4. `mobile/` — Flutter
 
-Tổ chức theo **feature-first**, quản lý state bằng `provider`.
+Tổ chức theo **feature-first**, quản lý state tập trung bằng `AppStore` (`ChangeNotifier`) và `ValueNotifier`, kết nối trực tiếp Backend REST API & STOMP WebSocket.
 
 ```
 mobile/
 ├── pubspec.yaml
 ├── analysis_options.yaml
-├── android/  ios/                   # Sinh bởi `flutter create`
+├── android/  ios/  web/  windows/   # Các nền tảng Flutter hỗ trợ
 └── lib/
-    ├── main.dart                    # MultiProvider, MaterialApp, điều hướng theo trạng thái đăng nhập
+    ├── main.dart                    # Khởi tạo AuthProvider, NotificationProvider, AppTheme
     ├── core/
     │   ├── config.dart              # API_BASE_URL (10.0.2.2:8080 cho Android emulator)
-    │   ├── api_client.dart          # HTTP + token + xử lý lỗi
-    │   ├── stomp_client.dart        # stomp_dart_client
+    │   ├── api_client.dart          # HTTP + JWT token + xử lý lỗi
+    │   ├── app_store.dart           # Store gọi trực tiếp Backend API & đồng bộ state
+    │   ├── stomp_client.dart        # stomp_dart_client (chat, thông báo, bầu cử realtime)
     │   ├── models.dart              # Model khớp DTO backend (fromJson)
-    │   └── format.dart              # Định dạng tiền VND, ngày giờ
+    │   ├── format.dart              # Định dạng tiền VND, ngày giờ
+    │   └── theme/                   # tokens.dart, app_theme.dart, app_icons.dart
     ├── providers/
     │   ├── auth_provider.dart
     │   └── notification_provider.dart   # Đếm chưa đọc, nhận realtime
-    ├── widgets/                     # status_chip, empty_view, section_card...
+    ├── widgets/                     # status_chip, empty_view, section_card, app_bottom_nav...
     └── features/
         ├── auth/login_screen.dart
         ├── home/home_screen.dart    # Bottom navigation: Trang chủ, Hóa đơn, Cộng đồng, Tiện ích, Tài khoản
-        ├── invoices/                # Danh sách, chi tiết, thanh toán VNPay (mở trình duyệt)
+        ├── invoices/                # Danh sách, chi tiết, thanh toán VietQR & hướng dẫn Tiền mặt
         ├── requests/                # Gửi phản ánh kèm ảnh (image_picker)
         ├── announcements/  notifications/
         ├── vehicles/  guests/  bookings/
@@ -201,24 +206,14 @@ mobile/
 
 ---
 
-## 5. `agents/` — Hướng dẫn cho AI coding agent
-
-**[Giả định]** Thư mục này chứa tài liệu để các AI agent (Claude Code, Copilot, Cursor...) hiểu dự án và viết code đúng quy ước khi được giao từng phần việc. Nếu bạn định dùng thư mục này cho mục đích khác, báo mình để chỉnh lại.
+## 5. `agents/` — Tài liệu thiết kế cho AI
 
 ```
 agents/
-├── README.md                # Cách dùng: giao việc cho agent nào, đọc file nào trước
-├── AGENTS.md                # Bối cảnh chung: mục tiêu dự án, stack, lệnh build/test, quy tắc bắt buộc
-├── backend-agent.md         # Quy ước Spring: phân lớp, DTO record, @Transactional, đặt tên API, lỗi
-├── frontend-agent.md        # Quy ước Angular: standalone, signals, cấu trúc feature, style
-├── mobile-agent.md          # Quy ước Flutter: provider, model, gọi API, xử lý lỗi
-├── review-agent.md          # Checklist review: bảo mật, phân quyền, khớp API contract giữa 3 client
-└── tasks/                   # Mỗi file là 1 đầu việc giao cho agent
-    ├── TEMPLATE.md          # Mẫu: mục tiêu, phạm vi, file liên quan, tiêu chí hoàn thành
-    └── 001-...md
+├── skill_UI/
+│   └── ui-design-prompt.md  # Prompt & quy chuẩn thiết kế giao diện Khuông Việt Residence
+└── tasks/                   # Nơi lưu đầu việc/ghi chú triển khai
 ```
-
-Trong `backend/`, `frontend/`, `mobile/` có thể đặt thêm một file `CLAUDE.md` ngắn trỏ về `agents/<phần>-agent.md` để agent tự đọc khi làm việc trong thư mục đó.
 
 ---
 
@@ -226,9 +221,8 @@ Trong `backend/`, `frontend/`, `mobile/` có thể đặt thêm một file `CLAU
 
 ```
 docs/
-├── NGHIEP_VU.md             # Đặc tả nghiệp vụ, vai trò, quy tắc tính phí, quy trình
 ├── CAU_TRUC_THU_MUC.md      # (file này)
 ├── USE_CASE_ERD.md          # Tác nhân, use case, sơ đồ ERD
-├── API.md                   # (sẽ bổ sung) Bảng endpoint chi tiết + WebSocket topic
+├── design-tokens.json       # Bộ design token dùng chung cho Web & Mobile
 └── images/                  # Ảnh chụp màn hình, sơ đồ xuất ra PNG
 ```

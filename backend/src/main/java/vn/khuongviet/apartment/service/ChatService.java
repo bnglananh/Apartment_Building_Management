@@ -94,6 +94,11 @@ public class ChatService {
         return u.getRoles().contains(RoleName.ADMIN) || u.getRoles().contains(RoleName.BOARD);
     }
 
+    @Transactional(readOnly = true)
+    public boolean canAccessRoom(Long roomId, User user) {
+        return roomRepo.findById(roomId).map(room -> canAccess(room, user)).orElse(false);
+    }
+
     private boolean canAccess(ChatRoom room, User user) {
         if (isAdminOrBoard(user)) return true;
         if (user.getApartment() == null) return false;

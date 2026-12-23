@@ -8,12 +8,20 @@ public record AppProperties(
         long jwtExpirationMs,
         String uploadDir,
         String frontendUrl,
-        VnpayProperties vnpay
+        VnpayProperties vnpay,
+        VietQrProperties vietqr
 ) {
     public record VnpayProperties(
             String tmnCode,
             String hashSecret,
             String payUrl,
             String returnUrl
+    ) {}
+
+    public record VietQrProperties(
+            String bankBin,
+            String bankName,
+            String accountNumber,
+            String accountName
     ) {}
 }

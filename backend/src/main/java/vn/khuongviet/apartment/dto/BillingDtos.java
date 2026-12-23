@@ -61,4 +61,14 @@ public final class BillingDtos {
     ) {}
 
     public record VnpayUrlResponse(String txnRef, String paymentUrl) {}
+
+    public record VietQrResponse(
+            String txnRef,
+            String qrImageUrl,
+            String bankName,
+            String accountNumber,
+            String accountName,
+            BigDecimal amount,
+            String transferContent
+    ) {}
 }

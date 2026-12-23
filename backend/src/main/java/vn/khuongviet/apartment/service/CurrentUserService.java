@@ -25,11 +25,7 @@ public class CurrentUserService {
 
     public boolean isHouseholdHead(User user) {
         User managed = user.getId() != null ? userRepository.findById(user.getId()).orElse(user) : user;
-        if (managed.getResident() != null && managed.getResident().isHouseholdHead()) return true;
-        if (managed.getApartment() == null) return false;
-        return residentRepository.findByApartmentIdAndHouseholdHeadTrue(managed.getApartment().getId())
-                .map(r -> r.getFullName().equalsIgnoreCase(managed.getFullName()))
-                .orElse(false);
+        return managed.getResident() != null && managed.getResident().isHouseholdHead();
     }
 
     public boolean isStaffOrBoard(User user) {

@@ -8,8 +8,8 @@ abstract final class AppColors {
   static const walnut = Color(0xFF6B4F3A);
   static const gold = Color(0xFFB8924A);
   static const goldDeep = Color(0xFF7C5E26);
-  /// Vàng sáng cho chữ / icon trên nền espresso (logo, lời chào trang chủ) — 6.6:1.
-  static const goldLight = Color(0xFFD4B06A);
+  /// Vàng sáng rực cho chữ / icon trên nền espresso (logo KHUÔNG VIỆT, lời chào trang chủ) — 10.9:1.
+  static const goldLight = Color(0xFFF4D99B);
   /// Nền gold sáng + viền + chữ đậm cho huy hiệu / badge có chữ (tương phản 10.6:1, không bị chìm).
   static const goldSurface = Color(0xFFEAD29F);
   static const goldBorder = Color(0xFFC9A65E);

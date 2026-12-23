@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../../core/app_store.dart';
+import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/theme/app_icons.dart';
@@ -111,10 +112,18 @@ class _Summary extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 itemCount: r.imagePaths.length,
                 separatorBuilder: (_, _) => const SizedBox(width: AppSpace.s2),
-                itemBuilder: (_, i) => ClipRRect(
-                  borderRadius: AppRadius.controlAll,
-                  child: Image.file(File(r.imagePaths[i]), width: 72, height: 72, fit: BoxFit.cover),
-                ),
+                itemBuilder: (_, i) {
+                  final src = r.imagePaths[i];
+                  final isRemote = src.startsWith('/uploads/') || src.startsWith('http');
+                  final url = src.startsWith('http') ? src : '${AppConfig.apiBaseUrl}$src';
+                  return ClipRRect(
+                    borderRadius: AppRadius.controlAll,
+                    child: isRemote
+                        ? Image.network(url, width: 72, height: 72, fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined, size: 32))
+                        : Image.file(File(src), width: 72, height: 72, fit: BoxFit.cover),
+                  );
+                },
               ),
             ),
           ],

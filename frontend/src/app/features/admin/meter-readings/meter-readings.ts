@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
@@ -48,6 +48,15 @@ export class MeterReadings {
   protected readonly floor = signal<number | 'all'>('all');
   protected readonly pendingOnly = signal(false);
   protected readonly dirty = signal(false);
+
+  constructor() {
+    effect(() => {
+      const incoming = this.store.readings();
+      if (!this.dirty() && incoming.length) {
+        this.rows.set(structuredClone(incoming));
+      }
+    });
+  }
   protected readonly floors = computed(() =>
     [...new Set(this.rows().map((r) => parseFloor(r.apartment)))].sort((a, b) => a - b),
   );
@@ -61,7 +70,7 @@ export class MeterReadings {
   );
 
   protected readonly done = computed(() => this.rows().filter((r) => r.electricCur !== null && r.waterCur !== null).length);
-  protected readonly progress = computed(() => (this.done() / this.rows().length) * 100);
+  protected readonly progress = computed(() => (this.rows().length ? (this.done() / this.rows().length) * 100 : 0));
   protected readonly totals = computed(() =>
     this.rows().reduce(
       (s, r) => ({
@@ -145,9 +154,14 @@ export class MeterReadings {
         : `Hóa đơn ${this.rows().length} căn sẽ được tạo và gửi thông báo đến cư dân.`,
       nzOkText: 'Chốt kỳ',
       nzCancelText: 'Xem lại',
-      nzOnOk: () => {
+      nzOnOk: async () => {
         this.save();
-        this.message.success('Đã chốt kỳ, hóa đơn đang được tạo.');
+        try {
+          const res = await this.store.generateInvoices(this.period);
+          this.message.success(`Đã chốt kỳ: tạo ${res.created} hóa đơn mới (bỏ qua ${res.skipped} căn đã có).`);
+        } catch {
+          this.message.error('Đã lưu chỉ số nhưng tạo hóa đơn kỳ gặp lỗi.');
+        }
       },
     });
   }

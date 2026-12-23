@@ -66,10 +66,14 @@ export class Chat {
 
   protected readonly filter = signal<Filter>('all');
   protected readonly search = signal('');
-  protected readonly roomId = signal<string>(this.store.chatRooms()[0].id);
+  private readonly selectedRoomId = signal<string>('');
+  protected readonly roomId = computed(() => this.selectedRoomId() || this.store.chatRooms()[0]?.id || '');
   protected readonly draft = signal('');
 
-  protected readonly room = computed(() => this.store.chatRooms().find((r) => r.id === this.roomId())!);
+  protected readonly room = computed(() => {
+    const id = this.roomId();
+    return this.store.chatRooms().find((r) => r.id === id) ?? this.store.chatRooms()[0] ?? null;
+  });
 
   private readonly lastByRoom = computed(() => {
     const map = new Map<string, ChatMessage>();
@@ -121,7 +125,7 @@ export class Chat {
 
   /** Thông tin bên phải cho phòng hỗ trợ: căn hộ, phản ánh đang mở, hóa đơn kỳ này. */
   protected readonly context = computed(() => {
-    const code = this.room().apartment;
+    const code = this.room()?.apartment;
     if (!code) return null;
     const apartment = this.store.apartments().find((a) => a.code === code);
     const requests = this.store.requests().filter((r) => r.apartment === code);
@@ -135,7 +139,8 @@ export class Chat {
   protected readonly canSend = computed(() => this.draft().trim().length > 0);
 
   constructor() {
-    this.store.markRoomRead(this.roomId());
+    const initial = this.roomId();
+    if (initial) this.store.markRoomRead(initial);
     // Cuộn xuống cuối khi đổi phòng hoặc có tin mới.
     afterRenderEffect(() => {
       this.days();
@@ -149,7 +154,7 @@ export class Chat {
   }
 
   protected select(room: ChatRoom) {
-    this.roomId.set(room.id);
+    this.selectedRoomId.set(room.id);
     this.draft.set('');
     if (room.unread) this.store.markRoomRead(room.id);
     queueMicrotask(() => this.composer()?.nativeElement.focus());
@@ -157,8 +162,9 @@ export class Chat {
 
   protected send() {
     const text = this.draft().trim();
-    if (!text) return;
-    this.store.sendMessage(this.roomId(), text);
+    const id = this.roomId();
+    if (!text || !id) return;
+    this.store.sendMessage(id, text);
     this.draft.set('');
   }
 

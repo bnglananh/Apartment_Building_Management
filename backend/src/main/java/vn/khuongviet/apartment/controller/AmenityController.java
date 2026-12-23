@@ -46,5 +46,5 @@ public class AmenityController {
     }
 
     @PutMapping("/bookings/{id}/cancel")
-    public BookingDto cancel(@PathVariable Long id) { return amenityService.cancelBooking(id); }
+    public BookingDto cancel(@PathVariable Long id) { return amenityService.cancelBooking(id, currentUserService.requireUser()); }
 }

@@ -37,7 +37,10 @@ Ba giao diện phải **cùng một ngôn ngữ thiết kế**: cùng màu, ch�
 | `espresso` | Nâu cà phê đậm | `#3B2A20` | Chữ chính, sidebar web, nút chính, thanh điều hướng app |
 | `walnut` | Nâu óc chó | `#6B4F3A` | Chữ phụ đậm, icon, hover của nút chính, tiêu đề nhóm |
 | `gold` | Vàng cổ (antique gold) | `#B8924A` | **Màu nhấn**: mục menu đang chọn, viền focus, đường kẻ trang trí, biểu đồ chính, huy hiệu |
-| `gold-light` | Vàng sáng | `#D4B06A` | Chữ/icon vàng trên nền espresso: logo, mục menu đang chọn (6.6:1) |
+| `gold-light` | Vàng sáng | `#F4D99B` | Chữ/icon vàng trên nền espresso: logo, tiêu đề thương hiệu, mục menu đang chọn (10.9:1) |
+| `gold-surface` | Nền vàng kem | `#EAD29F` | Nền badge/chip màu vàng có chữ tối bên trên |
+| `gold-border` | Viền vàng | `#C9A65E` | Viền badge/chip màu vàng |
+| `on-gold` | Chữ trên nền vàng | `#2A1C14` | Chữ/icon đặt trên `gold-surface` hoặc `gold-light` (10.6:1) |
 | `gold-deep` | Vàng đồng đậm | `#7C5E26` | Link và chữ màu vàng trên nền sáng (đạt tương phản AA) |
 | `sand` | Be cát | `#E8DCC8` | Viền, đường phân cách, nền tag, ô nhập khi disabled |
 | `ivory` | Trắng ngà | `#FAF7F2` | Nền tổng của trang |
@@ -109,7 +112,7 @@ Các hiệu ứng cụ thể:
 
 ## WEB QUẢN TRỊ (Angular + ng-zorro-antd)
 **Bố cục**
-- `nz-layout` với sidebar `nz-sider` rộng 248px (thu gọn còn 72px), **nền espresso**. Chữ menu `#E6DAC7`; mục đang chọn có chữ ivory, nền `rgba(184,146,74,0.14)` và vạch gold 3px bên trái. Logo chữ "KHUÔNG VIỆT" dùng serif, màu gold-light `#D4B06A`, letter-spacing rộng.
+- `nz-layout` với sidebar `nz-sider` rộng 248px (thu gọn còn 72px), **nền espresso**. Chữ menu `#E6DAC7`; mục đang chọn có chữ ivory, nền `rgba(184,146,74,0.14)` và vạch gold 3px bên trái. Logo chữ "KHUÔNG VIỆT" dùng serif, màu gold-light `#F4D99B`, letter-spacing rộng.
 - Header trắng cao 64px, viền dưới 1px `sand`, chứa breadcrumb, ô tìm kiếm, chuông thông báo kèm badge, avatar và vai trò.
 - Nội dung nằm trên nền ivory, rộng tối đa 1440px, padding 32px.
 
@@ -167,7 +170,7 @@ Các hiệu ứng cụ thể:
 - Font qua `google_fonts` hoặc nhúng file: Playfair Display và Be Vietnam Pro, cùng thang cỡ chữ với web.
 - **Thanh điều hướng dưới** 5 mục: Trang chủ · Hóa đơn · Cộng đồng · Tiện ích · Tài khoản. Nền trắng, viền trên 1px sand. Mục đang chọn có icon và chữ espresso, chỉ báo là **vạch gold 24×3px phía trên icon**, không dùng pill nền.
 - **Trang chủ**:
-  - Header nền espresso cao khoảng 180px: lời chào ngắn ("Chào buổi sáng, anh Minh"), mã căn hộ dạng serif gold ("A-05.03 · Block A").
+  - Header nền espresso cao khoảng 180px: lời chào ngắn ("Chào buổi sáng, anh Minh"), mã căn hộ dạng serif gold-light ("05.03 · Chung cư Khuông Việt").
   - Card hóa đơn kỳ này nằm đè lên mép dưới header, hiện tổng tiền lớn, hạn thanh toán và nút "Thanh toán".
   - Lưới 8 lối tắt dạng icon nét mảnh: Phản ánh, Xe, Khách, Đặt tiện ích, Kê khai, Khảo sát, Bầu cử, Nhắn BQL.
   - Phần cuối: danh sách thông báo mới.
@@ -186,11 +189,11 @@ Các hiệu ứng cụ thể:
 ## MÀN HÌNH CẦN THIẾT KẾ
 **Dùng chung:** Đăng nhập. Bố cục chia đôi trên web: nửa trái nền espresso có logo serif gold và một câu slogan ngắn, nửa phải là form trên nền ivory. Mobile xếp dọc.
 
-**Web quản trị:** Dashboard (KPI, doanh thu theo kỳ, công nợ, phản ánh tồn) · Danh sách căn hộ (lọc theo tòa, tầng, trạng thái; có chế độ sơ đồ tầng dạng lưới ô căn) · Chi tiết căn hộ (tab Nhân khẩu / Hóa đơn / Xe / Phản ánh) · Nhập chỉ số điện nước (bảng nhập nhanh, di chuyển bằng phím) · Hóa đơn · Phản ánh (bảng và chế độ Kanban theo trạng thái) · Chat (3 cột: danh sách phòng, hội thoại, thông tin) · Kê khai (so sánh trước/sau, khác biệt tô nền vàng nhạt) · Tạo khảo sát · Bầu cử (quản lý ứng viên và kết quả trực tiếp).
+**Web quản trị:** Dashboard (KPI, doanh thu theo kỳ, công nợ, phản ánh tồn) · Danh sách căn hộ (1 tòa duy nhất, 16 tầng × 14 căn = 224 căn; lọc theo tầng, trạng thái; có chế độ sơ đồ tầng dạng lưới ô căn) · Chi tiết căn hộ (tab Nhân khẩu / Hóa đơn / Xe / Phản ánh) · Nhập chỉ số điện nước (bảng nhập nhanh, di chuyển bằng phím) · Hóa đơn (xác nhận Tiền mặt & VietQR) · Phản ánh (bảng và chế độ Kanban theo trạng thái) · Chat (3 cột: danh sách phòng, hội thoại, thông tin) · Kê khai (danh sách từng căn hộ + duyệt nhanh + drawer đối chiếu trước/sau) · Tạo khảo sát · Bầu cử (quản lý ứng viên và kết quả trực tiếp).
 
 **App và web cư dân:** Trang chủ · Hóa đơn (danh sách, chi tiết, thanh toán, kết quả) · Gửi phản ánh kèm ảnh và theo dõi tiến độ dạng timeline · Thông báo · Xe · Khách · Đặt tiện ích (chọn ngày, các khung giờ dạng chip, khung đã kín bị gạch) · Cộng đồng (danh sách phòng chat, màn hình chat) · Kê khai · Khảo sát · Bầu cử · Tài khoản.
 
 ## YÊU CẦU ĐẦU RA
 - Với mỗi màn hình: bố cục, thứ bậc thông tin, các trạng thái (đang tải, rỗng, lỗi, thành công), hành vi responsive (web: 1440 / 1024 / 768; mobile: 360–430px) và chuyển động áp dụng.
-- Dữ liệu mẫu tiếng Việt chân thực: tên người Việt, mã căn `A-05.03`, số tiền VND, địa chỉ đường Khuông Việt, quận Tân Phú.
+- Dữ liệu mẫu tiếng Việt chân thực: tên người Việt, mã căn `05.03`, số tiền VND, địa chỉ 341 Khuông Việt, quận Tân Phú.
 - Nếu xuất code: Angular dùng ng-zorro và SCSS với CSS variables theo token ở trên; Flutter dùng `ThemeData` tập trung trong `app_theme.dart`, không hard-code màu trong widget.

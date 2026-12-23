@@ -10,6 +10,7 @@ import vn.khuongviet.apartment.domain.User;
 import vn.khuongviet.apartment.domain.enums.InvoiceStatus;
 import vn.khuongviet.apartment.domain.enums.PaymentMethod;
 import vn.khuongviet.apartment.domain.enums.PaymentStatus;
+import vn.khuongviet.apartment.domain.enums.RoleName;
 import vn.khuongviet.apartment.dto.BillingDtos.*;
 import vn.khuongviet.apartment.repository.InvoiceRepository;
 import vn.khuongviet.apartment.repository.PaymentRepository;
@@ -120,9 +121,52 @@ public class PaymentService {
         return toDto(p);
     }
 
+    public VietQrResponse createVietQrPayment(Long invoiceId, User payer) {
+        Invoice inv = requirePayableInvoice(invoiceId, payer);
+        String txnRef = "VQ" + inv.getId() + "_" + System.currentTimeMillis();
+        String content = "KHUONGVIET " + inv.getApartment().getCode() + " " + inv.getBillingPeriod();
+
+        Payment p = new Payment();
+        p.setInvoice(inv);
+        p.setAmount(inv.getTotalAmount());
+        p.setMethod(PaymentMethod.VIETQR);
+        p.setStatus(PaymentStatus.PENDING);
+        p.setTxnRef(txnRef);
+        paymentRepo.save(p);
+
+        var cfg = props.vietqr();
+        String qrUrl = "https://img.vietqr.io/image/" + cfg.bankBin() + "-" + cfg.accountNumber()
+                + "-compact2.png?amount=" + inv.getTotalAmount().toBigInteger()
+                + "&addInfo=" + URLEncoder.encode(content, StandardCharsets.UTF_8)
+                + "&accountName=" + URLEncoder.encode(cfg.accountName(), StandardCharsets.UTF_8);
+
+        return new VietQrResponse(
+                txnRef,
+                qrUrl,
+                cfg.bankName(),
+                cfg.accountNumber(),
+                cfg.accountName(),
+                inv.getTotalAmount(),
+                content
+        );
+    }
+
+    public PaymentDto confirmVietQrByResident(Long invoiceId, User payer) {
+        Invoice inv = requirePayableInvoice(invoiceId, payer);
+        Payment p = paymentRepo.findByInvoiceIdOrderByCreatedAtDesc(invoiceId).stream()
+                .filter(x -> x.getMethod() == PaymentMethod.VIETQR && x.getStatus() == PaymentStatus.PENDING)
+                .findFirst()
+                .orElseThrow(() -> ApiException.badRequest("Vui lòng tạo mã VietQR trước khi báo đã chuyển khoản"));
+        p.setResponseCode("WAITING_VERIFY");
+        p = paymentRepo.save(p);
+        return toDto(p);
+    }
+
     public PaymentDto confirmManualPayment(Long invoiceId, ConfirmPaymentRequest req, User accountant) {
         Invoice inv = invoiceRepo.findById(invoiceId).orElseThrow(() -> ApiException.notFound("Không tìm thấy hóa đơn"));
-        if (inv.getStatus() == InvoiceStatus.PAID) throw ApiException.conflict("Hóa đơn đã được thanh toán");
+        if (inv.getStatus() == InvoiceStatus.PAID || inv.getStatus() == InvoiceStatus.CANCELLED) {
+            throw ApiException.conflict("Hóa đơn không ở trạng thái chờ thanh toán");
+        }
         Payment p = new Payment();
         p.setInvoice(inv);
         p.setAmount(inv.getTotalAmount());
@@ -141,8 +185,11 @@ public class PaymentService {
         if (inv.getStatus() == InvoiceStatus.PAID || inv.getStatus() == InvoiceStatus.CANCELLED) {
             throw ApiException.conflict("Hóa đơn không ở trạng thái chờ thanh toán");
         }
-        if (payer.getApartment() != null && !payer.getApartment().getId().equals(inv.getApartment().getId())) {
-            throw ApiException.forbidden("Hóa đơn không thuộc căn hộ của bạn");
+        boolean isFinanceStaff = payer.getRoles().contains(RoleName.ADMIN) || payer.getRoles().contains(RoleName.ACCOUNTANT);
+        if (!isFinanceStaff) {
+            if (payer.getApartment() == null || !payer.getApartment().getId().equals(inv.getApartment().getId())) {
+                throw ApiException.forbidden("Hóa đơn không thuộc căn hộ của bạn");
+            }
         }
         return inv;
     }

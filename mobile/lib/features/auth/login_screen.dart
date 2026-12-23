@@ -158,9 +158,12 @@ class _BrandPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('KHUÔNG VIỆT', style: AppText.display.copyWith(color: AppColors.goldLight, letterSpacing: 4)),
+          Text(
+            'KHUÔNG VIỆT',
+            style: AppText.display.copyWith(color: AppColors.goldLight, fontWeight: FontWeight.w700, letterSpacing: 4),
+          ),
           const SizedBox(height: AppSpace.s1),
-          const Overline('Residence', color: AppColors.onDarkMuted),
+          const Overline('Residence', color: AppColors.ivory),
           const SizedBox(height: AppSpace.s6),
           const GoldRule(width: 32),
           const SizedBox(height: AppSpace.s4),
